@@ -47,7 +47,7 @@ const PROVIDER_DISPLAY_NAMES: Readonly<Record<string, string>> = {
   muse: 'Muse',
   deepseek: 'DeepSeek',
   'mistral-vibe': 'Mistral Vibe'
-} satisfies Record<ProviderRateLimits['provider'], string>
+} satisfies Record<ProviderRateLimits['provider'] | 'trae', string>
 
 // A provider id from a newer host falls back to the id itself.
 export function getProviderDisplayName(provider: string): string {
