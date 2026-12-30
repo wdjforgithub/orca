@@ -1,3 +1,4 @@
+import { isTraeNonInteractiveCommand } from './trae-headless-command'
 import { isCodebuddyNonInteractiveCommand } from './codebuddy-headless-command'
 import { isDoubaoNonInteractiveCommand } from './doubao-headless-command'
 import { isQoderHeadlessCommand } from './qoder-headless-command'
@@ -27,7 +28,7 @@ const HEADLESS_ONE_SHOT_MATCHERS: Partial<
   claude: isPrintModeHeadlessOneShotCommand,
   openclaude: isOpenClaudeHeadlessCommand,
   codebuddy: isCodebuddyNonInteractiveCommand,
-  trae: isPrintModeHeadlessOneShotCommand,
+  trae: isTraeNonInteractiveCommand,
   doubao: isDoubaoNonInteractiveCommand,
   'prime-agent': isPrimeAgentHeadlessOneShotCommand,
   'minimax-code': isMiniMaxCodeNonInteractiveCommand,

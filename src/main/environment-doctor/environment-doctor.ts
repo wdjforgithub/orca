@@ -28,6 +28,7 @@ const DISK_WARN_BYTES = 5 * GIB
 const AGENT_SIGN_IN_PROBES: Readonly<
   Record<string, { command: string; args: string[]; signIn: string }>
 > = {
+  trae: { command: 'traecli', args: ['login', 'status'], signIn: 'traecli login' },
   claude: { command: 'claude', args: ['auth', 'status'], signIn: 'claude auth login' },
   codex: { command: 'codex', args: ['login', 'status'], signIn: 'codex login --device-auth' }
 }

@@ -119,7 +119,7 @@ export const ConversationCommandParams = lazyZodSchema(() =>
   z
     .object({
       envelope: MutationEnvelope,
-      command: z.enum(['clear', 'compact']),
+      command: z.enum(['clear', 'compact', 'recap']),
       /** Only where the session's options report compactInstructions: older strict hosts refuse it. */
       instructions: CompactInstructions.optional(),
       /** Queue active /compact only with agent-session.queued-commands.v1; older strict hosts refuse it.

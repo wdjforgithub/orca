@@ -31,6 +31,7 @@ export const RESUMABLE_TUI_AGENTS = [
   'cursor',
   'kimi',
   'muse',
+  'trae',
   'doubao',
   'zcode',
   'dsh',
@@ -204,6 +205,10 @@ export function extractAgentProviderSession(
     case 'kimi': {
       const id = readSessionId(payload, ['session_id'])
       return id ? { key: 'session_id', id } : null
+    }
+    case 'trae': {
+      const id = readSessionId(payload, ['session_id', 'sessionId'])
+      return id ? withTranscriptPath({ key: 'session_id', id }, payload) : null
     }
     case 'muse': {
       const id = readSessionId(payload, ['session_id'])

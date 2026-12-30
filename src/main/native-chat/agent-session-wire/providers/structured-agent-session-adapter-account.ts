@@ -3,6 +3,7 @@
 
 import type { StructuredAgentSessionGoneRun } from '../host/structured-agent-session-conversation-open'
 import type { StructuredAgentSessionExternalHistoryAdvanceInput } from '../host/structured-agent-session-idle-child-history-refresh'
+import type { ReadStructuredAgentConversationHistory } from './structured-agent-session-conversation-history'
 import type { StructuredAgentSessionAdapterPermission } from './structured-agent-session-adapter-permission'
 import type { StructuredAgentSessionAdapterStop } from './structured-agent-session-adapter-stop'
 
@@ -20,6 +21,8 @@ export type StructuredAgentSessionAdapterAccount = {
   proveExternalHistoryAdvance?(
     input: StructuredAgentSessionExternalHistoryAdvanceInput
   ): Promise<((signal?: AbortSignal) => Promise<boolean>) | undefined>
+  /** Read a retained provider transcript for adoption into Orca history. */
+  readConversationHistory?: ReadStructuredAgentConversationHistory
   /** Drops what reconciling cached for a closed chat. */
   forgetAtRestHistory?(sessionId: string): void
   /** The title the provider itself saved for a running session; null when it has none. */

@@ -18,7 +18,7 @@ import { portableRewindOfContext } from '../../../shared/agent-session/lifecycle
 export function replacementOwingCatchUp(record: AgentSessionRecord | null | undefined) {
   const chain = record?.providerHandleChain
   const head = chain?.at(-1)
-  if (head?.handle.agent !== 'antigravity' || head.handle.transport !== 'acp') {
+  if (head?.handle.transport !== 'acp') {
     return undefined
   }
   // A retry after restart can add a resume link before the first message reaches the replacement.
@@ -32,7 +32,7 @@ export function replacementOwingCatchUp(record: AgentSessionRecord | null | unde
     : undefined
 }
 
-/** A fresh session owed the chat's kept history: Antigravity's replacement of a lost one, or one a
+/** A fresh session owed the chat's kept history: an ACP replacement of a lost one, or one a
  *  portable rewind or fork continues in, which gets everything before the send and a visible notice. */
 export function owedHistoryCatchUp(
   record: AgentSessionRecord | null | undefined

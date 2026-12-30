@@ -116,7 +116,9 @@ export function isStructuredAgentSessionComposerCommand(
 ): boolean {
   const command = commandParts(text, agent)
   return Boolean(
-    (command && structuredRecognizedCommands().some((entry) => entry.name === command.name)) ||
+    (command &&
+      (command.name !== 'recap' || agent === 'trae') &&
+      structuredRecognizedCommands().some((entry) => entry.name === command.name)) ||
     (agentSessionInteractionCommand(agent ?? '', text) !== null &&
       snapshot.some((entry) => entry.id === 'interactionMode'))
   )
@@ -152,7 +154,9 @@ export function prepareStructuredAgentSessionComposerCommand(
   const names = new Set(structuredRecognizedCommands().map((entry) => entry.name))
   return (text) => {
     const command = commandParts(text, agent)
-    return command !== null && names.has(command.name)
+    return (
+      command !== null && (command.name !== 'recap' || agent === 'trae') && names.has(command.name)
+    )
   }
 }
 
@@ -274,7 +278,7 @@ export async function dispatchStructuredAgentSessionComposerCommand(
   ) {
     return { handled: false, accepted: false, error: null }
   }
-  if (command.name === 'clear' || command.name === 'compact') {
+  if (command.name === 'clear' || command.name === 'compact' || command.name === 'recap') {
     if (isAgentOwnedCompact(command.typed, controller)) {
       return { handled: false, accepted: false, error: null }
     }

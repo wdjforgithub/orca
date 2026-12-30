@@ -10,8 +10,8 @@ import { parseAgentSessionFileCached } from '../parse-cache/session-scanner-pars
 import { withSessionParseCacheTrace } from '../parse-cache/session-parse-cache-trace'
 
 import {
-  codexHomeFromSessionFilePath,
-  readCodexSessionIndexTitles,
+  readSessionIndexTitles,
+  sessionIndexHomeFromSessionFilePath,
   withCodexSessionIndexTitles
 } from '../scanners/codex/session-scanner-codex-title-index'
 import {
@@ -78,9 +78,12 @@ async function readOneTitle(
       : title
   }
   try {
-    const home = request.agent === 'codex' ? codexHomeFromSessionFilePath(transcriptPath) : null
+    const home =
+      request.agent === 'codex' || request.agent === 'trae'
+        ? sessionIndexHomeFromSessionFilePath(transcriptPath)
+        : null
     if (home) {
-      const title = (await readCodexSessionIndexTitles(home)).get(request.sessionId)
+      const title = (await readSessionIndexTitles(home)).get(request.sessionId)
       if (signal?.aborted) {
         return null
       }

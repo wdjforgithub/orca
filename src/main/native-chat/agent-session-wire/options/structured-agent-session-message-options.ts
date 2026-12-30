@@ -29,7 +29,7 @@ export async function waitsForCodexTurnOptions(
   child: StructuredAgentSessionProviderChild,
   adapter?: Pick<StructuredAgentSessionAdapter, 'captureMessageSteeringInputs'>
 ): Promise<boolean> {
-  if (record?.provider !== 'codex') {
+  if (record?.provider !== 'codex' && record?.provider !== 'trae') {
     return false
   }
   const message = await journal.reads.messageOptions(next.clientMessageId)
@@ -66,7 +66,7 @@ export function codexTurnOptionsDiffer(
   child: StructuredAgentSessionProviderChild,
   adapter?: Pick<StructuredAgentSessionAdapter, 'captureMessageSteeringInputs'>
 ): boolean {
-  if (record.provider !== 'codex') {
+  if (record.provider !== 'codex' && record.provider !== 'trae') {
     return false
   }
   return structuredMessageSteeringOptionsDiffer(

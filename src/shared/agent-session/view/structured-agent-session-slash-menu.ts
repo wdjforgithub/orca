@@ -19,7 +19,8 @@ export const NEW_COMMAND_AGENTS: ReadonlySet<AgentType> = new Set(['codex', 'ant
 
 export const CONVERSATION_COMMANDS: readonly SlashCommandSuggestion[] = [
   { name: 'clear', description: 'Clear conversation context' },
-  { name: 'compact', description: 'Compact conversation context' }
+  { name: 'compact', description: 'Compact conversation context' },
+  { name: 'recap', description: 'Summarize the conversation' }
 ]
 
 const STRUCTURED_AGENT_SESSION_NEW_COMMAND: SlashCommandSuggestion = {

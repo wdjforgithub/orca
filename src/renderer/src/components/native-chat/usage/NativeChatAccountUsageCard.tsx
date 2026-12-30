@@ -103,6 +103,25 @@ export function NativeChatAccountUsageCard({
           {accountHeading}
           <LoadingUsageCard provider={provider} />
         </>
+      ) : result.status === 'trae' ? (
+        <>
+          {accountHeading}
+          <dl className="space-y-2 tabular-nums">
+            {result.limits.map(({ name, value, resetsAt }, index) => (
+              <div className="flex items-baseline justify-between gap-2" key={name + index}>
+                <dt>{name}</dt>
+                <dd className="text-right">
+                  {value}
+                  {resetsAt ? (
+                    <div className="text-xs text-muted-foreground">
+                      {new Date(resetsAt).toLocaleString()}
+                    </div>
+                  ) : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
       ) : result.status === 'ok' ? (
         <>
           {accountHeading}

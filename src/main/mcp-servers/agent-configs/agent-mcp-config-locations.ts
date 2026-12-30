@@ -25,6 +25,7 @@ export const MCP_CONFIG_AGENTS = [
   'droid',
   'amp',
   'antigravity',
+  'trae',
   'muse',
   'zcode'
 ] as const
@@ -140,6 +141,8 @@ async function userFiles(
         join(cliDir, 'config.json')
       ]
     }
+    case 'trae':
+      return [join(envDir(context, 'TRAE_HOME') ?? join(homeDir, '.trae'), 'traecli.toml')]
   }
 }
 
@@ -172,11 +175,13 @@ function projectFiles(agent: McpConfigAgent, projectPath: string): string[] {
     case 'antigravity':
     case 'zcode':
       return []
+    case 'trae':
+      return [join(projectPath, '.trae', 'traecli.toml')]
   }
 }
 
 const formatOf = (agent: McpConfigAgent): AgentMcpConfigLocation['format'] =>
-  agent === 'codex' || agent === 'grok' ? 'toml' : 'json'
+  agent === 'codex' || agent === 'grok' || agent === 'trae' ? 'toml' : 'json'
 
 /** The agent's files in `projectPath`'s repo only. */
 export function agentMcpProjectConfigLocations(
@@ -272,6 +277,7 @@ export function agentMcpServerBlocks(
       return [user, ...blocks]
     }
     case 'codex':
+    case 'trae':
       return [{ path: ['mcp_servers'], dialect: 'codex-toml' }]
     case 'grok':
       return [

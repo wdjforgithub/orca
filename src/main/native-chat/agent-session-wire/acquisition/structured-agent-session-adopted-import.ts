@@ -28,7 +28,7 @@ export async function prepareCreateTranscript(
 ): Promise<PreparedAdoptedTranscript> {
   const acquisition = context.runtimeState.acquireAborts.begin(params.envelope.sessionId)
   try {
-    return await prepareAdoptedTranscript(params, acquisition.signal)
+    return await prepareAdoptedTranscript(params, acquisition.signal, context.deps.adapter)
   } finally {
     acquisition.end()
   }
@@ -36,7 +36,8 @@ export async function prepareCreateTranscript(
 
 export async function prepareAdoptedTranscript(
   params: AgentSessionAttachParams,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  adapter?: StructuredAgentSessionAttachContext['deps']['adapter']
 ): Promise<PreparedAdoptedTranscript> {
   if (params.fork) {
     return { ok: true, items: null }
@@ -46,7 +47,7 @@ export async function prepareAdoptedTranscript(
   }
   try {
     throwIfSignalAborted(signal)
-    const transcript = await readAdoptedTranscript(params, signal)
+    const transcript = await readAdoptedTranscript(params, signal, adapter)
     throwIfSignalAborted(signal)
     return { ok: true, ...transcript }
   } catch (error) {
@@ -66,7 +67,8 @@ export async function prepareAdoptedTranscript(
 // Validate before a new record can claim the provider conversation.
 async function readAdoptedTranscript(
   params: AgentSessionAttachParams,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  adapter?: StructuredAgentSessionAttachContext['deps']['adapter']
 ): Promise<AdoptedTranscript> {
   const adopt = params.adopt
   if (!adopt) {
@@ -77,11 +79,22 @@ async function readAdoptedTranscript(
       reason: 'transcriptNotFound'
     })
   }
-  const prepared = await prepareLegacyTranscriptImport({
+  const native = await adapter?.readConversationHistory?.({
+    sessionId: params.envelope.sessionId,
     agent: params.agent,
-    sessionId: adopt.providerHandle.nativeId,
-    options: { filePath: adopt.transcriptPath, source: adopt.source, signal }
+    accountHome: params.accountHome,
+    providerSessionId: adopt.providerHandle.nativeId,
+    transcriptPath: adopt.transcriptPath,
+    source: adopt.source,
+    signal
   })
+  const prepared = native
+    ? { ok: true as const, ...native, conversationName: undefined }
+    : await prepareLegacyTranscriptImport({
+        agent: params.agent,
+        sessionId: adopt.providerHandle.nativeId,
+        options: { filePath: adopt.transcriptPath, source: adopt.source, signal }
+      })
   if (!prepared.ok) {
     throw isAgentSessionRefusalError(prepared.cause) ? prepared.cause : new Error(prepared.error)
   }

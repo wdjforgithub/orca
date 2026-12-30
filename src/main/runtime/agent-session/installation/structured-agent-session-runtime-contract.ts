@@ -99,6 +99,7 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   resolveAgentFullAccess?: (agent: string) => boolean
   /** The user's per-agent environment overlay from settings, laid over every agent's base env. */
   resolveAgentLaunchEnv?: (agent: string) => Record<string, string>
+  shouldPreTrustWorkspace?: (location: AgentSessionRecord['location']) => boolean
   /** Optional per-session env defaults (e.g. Project envVars & granted secrets for a Bot). */
   resolveSessionEnv?: SessionEnvResolver
   /** The settings a per-agent Command override is read from, for the same agents. */

@@ -9,7 +9,10 @@ import { botOfHomeWorkspace } from '../../../../shared/bots/workspaces/bot-homes
 import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { normalizeSourceControlAiSettings } from '../../../../shared/source-control/ai/settings/source-control-ai-settings'
 import { resolveSourceControlActionRecipe } from '../../../../shared/source-control/ai/source-control-ai-operation-policy'
-import { normalizeSourceControlActionRecipe } from '../../../../shared/source-control/ai/recipes/source-control-ai-actions'
+import {
+  DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES,
+  normalizeSourceControlActionRecipe
+} from '../../../../shared/source-control/ai/recipes/source-control-ai-actions'
 import {
   renderConversationNamePrompt,
   sanitizeGeneratedConversationName
@@ -132,7 +135,19 @@ export function structuredChatNamingDeps(
       const agyNamingAllowed = (): boolean =>
         getStore().getSettings().antigravityChatNaming === true
       if (useChatAgent && chatAgentNamingPath(record.provider) === 'native') {
-        const generateText = getStructuredAgentSessionHost()?.deps.adapter.generateText
+        const adapter = getStructuredAgentSessionHost()?.deps.adapter
+        if (
+          record.provider === 'trae' &&
+          recipe.commandInputTemplate ===
+            DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES.conversationName &&
+          shouldExecute?.() !== false
+        ) {
+          const name = await adapter?.generateConversationName?.({ record }).catch(() => null)
+          if (name) {
+            return { name }
+          }
+        }
+        const generateText = adapter?.generateText
         try {
           if (!generateText) {
             throw new Error('Native naming is unavailable')

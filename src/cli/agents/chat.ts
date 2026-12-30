@@ -1,3 +1,4 @@
+import { TraeControlParams } from '#shared/rpc-contract/structured-agent-session/trae-control'
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getPresentNonBlankStringFlag, getRequiredStringFlag } from '../arguments/flags'
@@ -8,6 +9,34 @@ import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-ses
 import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 
 export const CHAT_HANDLERS: Record<string, CommandHandler> = {
+  'chat trae': async ({ flags, client, json }) => {
+    const reference = normalizeAgentReference(getRequiredStringFlag(flags, 'session'))
+    const sessionId = parseOrcaSessionAddress(reference) ?? reference
+    const action = getRequiredStringFlag(flags, 'action')
+    const id = getPresentNonBlankStringFlag(flags, 'id')
+    const text = getPresentNonBlankStringFlag(flags, 'text')
+    const cursor = getPresentNonBlankStringFlag(flags, 'cursor')
+    if (action === 'usage') {
+      const result = await client.call('agentSession.accountUsage', { sessionId })
+      printResult(result, json, (value) => JSON.stringify(value, null, 2))
+      return
+    }
+    const input = TraeControlParams.safeParse({
+      sessionId,
+      action,
+      ...(id && (action === 'reorder' ? { ids: id.split(',') } : { id })),
+      ...(text && { text }),
+      ...(cursor && { cursor })
+    })
+    if (!input.success) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Check the action and flags with orca chat trae --help.'
+      )
+    }
+    const result = await client.call('agentSession.traeControl', input.data)
+    printResult(result, json, (value) => JSON.stringify(value, null, 2))
+  },
   'chat rename': async ({ flags, client, json }) => {
     const name = getRequiredStringFlag(flags, 'name')
     // An empty --session must not fall back to this chat; the injected id is local-only.

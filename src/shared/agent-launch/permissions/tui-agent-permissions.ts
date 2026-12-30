@@ -8,6 +8,8 @@ export const AUTO_TUI_AGENT_ARGS: Partial<Record<TuiAgent, string>> = {
   'claude-agent-teams': '--permission-mode auto',
   codex: '--approve-for-me',
   doubao: '--permission-mode ask_risky',
+  // Trae's auto preset routes eligible approvals through its auto-reviewer subagent.
+  trae: '--permission-mode auto',
   // Why: Cursor's server classifier runs safe tool calls and asks for the rest; its ACP server has no such mode.
   cursor: '--auto-review',
   // Why: agy --mode auto approves safe actions and asks on risky ones; ACP chats keep their own modes.

@@ -280,6 +280,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   },
   'agentSession.threadGoal': CALLERS_8,
   'agentSession.toolCaller': CALLERS_0,
+  'agentSession.traeControl': CALLERS_0,
   'agentSession.unsubscribe': CALLERS_9,
   'agentSession.workflowAgentTranscript': CALLERS_10,
   'agentSessionAttachment.read': CALLERS_9,

@@ -55,6 +55,7 @@ const cliSettingsSpec = (
   subdirEnv: [subdirEnv]
 })
 const AGENT_SPECS: Record<AgentHookTarget, AgentFootprintSpec> = {
+  trae: { homeDir: '.trae/cli', configFiles: ['hooks.json'], homeEnv: ['TRAECLI_HOME'] },
   claude: { homeDir: '.claude', configFiles: [SETTINGS] },
   openclaude: {
     homeDir: '.openclaude',

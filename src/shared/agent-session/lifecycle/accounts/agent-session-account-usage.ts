@@ -19,6 +19,7 @@ export type AgentSessionUsageAccount =
   | { kind: 'shared'; email?: string }
 
 export type AgentSessionAccountUsage =
+  | { status: 'trae'; limits: { name: string; value: string; resetsAt?: number }[] }
   | {
       status: 'ok'
       account: AgentSessionUsageAccount
@@ -37,6 +38,7 @@ export function supportsSessionAccountUsage(
 ): boolean {
   return (
     (record?.provider === 'codex' ||
+      record?.provider === 'trae' ||
       record?.provider === 'claude' ||
       record?.provider === 'antigravity') &&
     isNativeLocalLocation(record.location)

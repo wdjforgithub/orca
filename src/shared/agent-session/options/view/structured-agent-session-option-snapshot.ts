@@ -332,12 +332,17 @@ export function canSetStructuredAgentSessionOption(
   if (!interactionReady || pending || (id === 'fastMode' && state.fastModeRestricted)) {
     return false
   }
-  if (id === 'permissionMode' || id === 'interactionMode') {
+  if (
+    id === 'permissionMode' ||
+    id === 'interactionMode' ||
+    id === 'contextMode' ||
+    (id === 'effort' && state.record.agent === 'trae')
+  ) {
     const descriptor = snapshot.find((entry) => entry.id === id)
     return (
       descriptor?.settable === true &&
       descriptor.kind.type === 'select' &&
-      (value === 'own'
+      (id === 'permissionMode' && value === 'own'
         ? state.permissionOwnSupported === true
         : descriptor.kind.choices.some((choice) => choice.value === value))
     )
