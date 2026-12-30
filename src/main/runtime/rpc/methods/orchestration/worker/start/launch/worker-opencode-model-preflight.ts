@@ -1,8 +1,12 @@
+import { assertDoubaoWorkerModel } from './doubao-worker-model-preflight'
 import {
   prepareFederationConfiguredWorkerStart,
   resolveWorkerConfiguredAgentParams
 } from './worker-configured-agent-preflight'
-import { formatDroppedInheritedLaunchWarning } from './worker-launch-preferences'
+import {
+  createWorkerLaunchReceipt,
+  formatDroppedInheritedLaunchWarning
+} from './worker-launch-preferences'
 import {
   prepareLocalWorkerStart,
   type prepareFederationAttachmentWorkerStart
@@ -87,7 +91,44 @@ export async function resolveLocalWorkerStartLaunch(args: {
     openCodeModelLaunchSupported,
     listedEfforts: await readAntigravityListedEfforts(runtime, launchParams, resolveTarget)
   })
-  const warning = probeDropWarning ?? prepared.launch.warning
+  let warning = probeDropWarning ?? prepared.launch.warning
+  const doubaoPreferences = prepared.launch.preferences
+  if (prepared.agent === 'doubao' && doubaoPreferences?.model) {
+    const resolved = createsWorktree ? await resolveTarget() : { worktree: existingWorktree }
+    const target = resolved.worktree
+      ? { worktree: resolved.worktree }
+      : resolved.repo
+        ? { repo: resolved.repo }
+        : undefined
+    if (target) {
+      try {
+        await assertDoubaoWorkerModel(
+          runtime,
+          { ...doubaoPreferences, agent: prepared.agent },
+          target
+        )
+      } catch (error) {
+        const inherited = launchParams.inheritedLaunchPreferences
+        if (
+          !inherited ||
+          !(error instanceof OrchestrationError) ||
+          (error.code !== 'invalid_argument' && error.code !== 'capability_unsupported')
+        ) {
+          throw error
+        }
+        const dropWarning = formatDroppedInheritedLaunchWarning(doubaoPreferences, error.message)
+        warning = [warning, dropWarning].filter(Boolean).join('\n\n')
+        return {
+          ...prepared,
+          launch: {
+            preferences: undefined,
+            receipt: createWorkerLaunchReceipt({ agent: prepared.agent })
+          },
+          warning
+        }
+      }
+    }
+  }
   return { ...prepared, ...(warning ? { warning } : {}) }
 }
 
@@ -108,5 +149,25 @@ export async function prepareFederationWorkerLaunchOnHost(
     (await probeWorkerOpenCodeModelLaunchSupport(args.runtime.parts.workers, params, {
       worktree: params.worktree
     }))
-  return prepareFederationConfiguredWorkerStart({ ...args, params, openCodeModelLaunchSupported })
+  const prepared = await prepareFederationConfiguredWorkerStart({
+    ...args,
+    params,
+    openCodeModelLaunchSupported
+  })
+  if (prepared.agent === 'doubao' && prepared.launch.preferences?.model) {
+    const target =
+      args.createsWorktree && params.repo
+        ? { repo: params.repo }
+        : params.worktree
+          ? { worktree: params.worktree }
+          : undefined
+    if (target) {
+      await assertDoubaoWorkerModel(
+        args.runtime,
+        { ...prepared.launch.preferences, agent: prepared.agent },
+        target
+      )
+    }
+  }
+  return prepared
 }

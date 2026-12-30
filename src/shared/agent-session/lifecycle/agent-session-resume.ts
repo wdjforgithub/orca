@@ -31,6 +31,7 @@ export const RESUMABLE_TUI_AGENTS = [
   'cursor',
   'kimi',
   'muse',
+  'doubao',
   'zcode',
   'dsh',
   'jcode',

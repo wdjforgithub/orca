@@ -15,6 +15,8 @@ import {
 import type { RuntimeClient } from './client'
 import { resolveHermesActiveProfileHome } from '../../shared/hermes/hermes-active-profile-home'
 import { errorMessage } from '../../shared/errors/error-message'
+import { DOUBAO_CONVERSATION_ID_ENV } from '../../shared/doubao/doubao-data-dir'
+import { readDoubaoSharedSession } from './doubao-session-tool-caller'
 import { RuntimeClientError } from './connection/types'
 import { isRecord } from '#shared/validation/record'
 
@@ -75,27 +77,9 @@ async function readPluginPublishedSessions(
   return entries
 }
 
-/** Reads the published session file for a shared-server provider that stores its token on disk.
- *  Always fails closed on missing id, sandbox EPERM/EACCES, absent file, or corrupt record. */
-async function readRequiredSharedProviderSession(
-  env: NodeJS.ProcessEnv,
-  provider: string
-): Promise<{ token: string; record: Record<string, unknown> } | null> {
-  const place = SHARED_TOOL_PROCESS_SESSION_FILES.find(
-    (entry) => entry.readsTokenFromFile && entry.provider === provider
-  )
-  if (!place) {
-    return null
-  }
-  const home = env[place.homeEnv]?.trim() || join(homedir(), ...place.defaultHome.split('/'))
-  const sessionId = place.sessionIdEnvs.map((name) => env[name]?.trim()).find(Boolean)
-  if (!sessionId || !SESSION_ID_RE.test(sessionId)) {
-    throw new RuntimeClientError(
-      'session_tool_caller_missing',
-      'Orca could not identify which shared chat session ran this command (missing session id), so it ran nothing.'
-    )
-  }
-  const path = join(home, place.dir, `${sessionId}.json`)
+async function readPublishedSessionFile(
+  path: string
+): Promise<{ token: string; record: Record<string, unknown> }> {
   let raw: string
   try {
     raw = await readFile(path, 'utf-8')
@@ -129,6 +113,32 @@ async function readRequiredSharedProviderSession(
     )
   }
   return { token: fileToken, record: published }
+}
+
+/** Reads the published session file for a shared-server provider that stores its token on disk.
+ *  Always fails closed on missing id, sandbox EPERM/EACCES, absent file, or corrupt record. */
+async function readRequiredSharedProviderSession(
+  env: NodeJS.ProcessEnv,
+  provider: string
+): Promise<{ token: string; record: Record<string, unknown> } | null> {
+  if (provider === 'doubao') {
+    return readDoubaoSharedSession(env, true, readPublishedSessionFile)
+  }
+  const place = SHARED_TOOL_PROCESS_SESSION_FILES.find(
+    (entry) => entry.readsTokenFromFile && entry.provider === provider
+  )
+  if (!place) {
+    return null
+  }
+  const home = env[place.homeEnv]?.trim() || join(homedir(), ...place.defaultHome.split('/'))
+  const sessionId = place.sessionIdEnvs.map((name) => env[name]?.trim()).find(Boolean)
+  if (!sessionId || !SESSION_ID_RE.test(sessionId)) {
+    throw new RuntimeClientError(
+      'session_tool_caller_missing',
+      'Orca could not identify which shared chat session ran this command (missing session id), so it ran nothing.'
+    )
+  }
+  return readPublishedSessionFile(join(home, place.dir, `${sessionId}.json`))
 }
 
 /** Applies this session's CLI routing env from its published file before trading the token,
@@ -217,6 +227,13 @@ export async function adoptSessionToolCaller(
     if (required) {
       token = required.token
       matched = required.record
+    }
+  }
+  if (!token && !sharedProvider && env[DOUBAO_CONVERSATION_ID_ENV]?.trim()) {
+    const doubaoSession = await readDoubaoSharedSession(env, false, readPublishedSessionFile)
+    if (doubaoSession) {
+      token = doubaoSession.token
+      matched = doubaoSession.record
     }
   }
   if (!token) {

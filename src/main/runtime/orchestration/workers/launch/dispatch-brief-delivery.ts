@@ -25,11 +25,11 @@ import { buildDispatchPreamble } from './worker-dispatch-preamble'
 
 export { buildWindowsDispatchBriefPointer }
 
-/** Native Windows terminal workers always receive the one-line brief pointer; macOS/Linux/WSL/SSH stay unchanged. */
-export function shouldUseWindowsDispatchBriefPointer(args: {
-  runsOnNativeWindows: boolean | undefined
-}): boolean {
-  return args.runsOnNativeWindows === true
+export function shouldUseWindowsDispatchBriefPointer(
+  target: Pick<OrchestrationCliTarget, 'runsOnNativeWindows' | 'windowsToolShell'> | undefined
+): boolean {
+  // Doubao needs the CLI path and environment from the preamble before it can run any Orca command.
+  return target?.runsOnNativeWindows === true && target.windowsToolShell === undefined
 }
 
 export function resolveBriefPointerCliCommand(
@@ -108,7 +108,8 @@ export function buildStoredDispatchBriefPreamble(args: {
   const resolvedCliTarget = resolveDispatchCliTarget(
     runtime.parts.orchestration.getTerminalOrchestrationCliTarget(workerHandle),
     null,
-    fallbackAgent
+    fallbackAgent,
+    workerHandle
   )
   const cliTarget =
     resolvedCliTarget.runsInAntigravity === undefined &&

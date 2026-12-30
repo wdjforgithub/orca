@@ -115,6 +115,8 @@ export function getAgentResumeArgv(
       return providerSession.key === 'session_id' ? ['kimi', '--session', id] : null
     case 'muse':
       return providerSession.key === 'session_id' ? ['muse', 'resume', id] : null
+    case 'doubao':
+      return providerSession.key === 'session_id' ? ['doubao', '--resume', id] : null
     case 'zcode':
       return providerSession.key === 'session_id' ? ['zcode', '--resume', id] : null
     // DSH resumes by workspace path; callers must preserve cwd.

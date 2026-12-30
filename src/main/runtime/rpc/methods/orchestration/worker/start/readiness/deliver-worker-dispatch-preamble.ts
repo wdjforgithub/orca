@@ -150,9 +150,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   // A shell back at its prompt also reads as ready, so the brief needs the agent found in front.
   const startedAgent = args.launchedAgent ?? args.wokenAgent
   const briefGuard = createWorkerBriefWriteGuard(runtime, startedAgent, !!startedAgent)
-  const usesBriefPointer = shouldUseWindowsDispatchBriefPointer({
-    runsOnNativeWindows: cliTarget.runsOnNativeWindows
-  })
+  const usesBriefPointer = shouldUseWindowsDispatchBriefPointer(cliTarget)
   if (usesBriefPointer && cliTarget.runsInAntigravity !== undefined) {
     args.db.dispatchBriefs.recordDispatchBriefContext(args.dispatchId, {
       runsInAntigravity: cliTarget.runsInAntigravity

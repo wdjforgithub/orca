@@ -155,6 +155,7 @@ export type RuntimeOrchestrationDeps = {
     | 'ensureOrchestrationPeerMailRelay'
     | 'mailPointerRepointScheduler'
     | 'orchestrationMailboxDeliveryTarget'
+    | 'orchestrationSenderNames'
     | 'restoredMailRedrive'
     | 'stopOrchestrationPeerMailRelay'
   >

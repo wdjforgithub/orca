@@ -14,6 +14,7 @@ export type DraftPasteMarkerSignal =
   | 'grok-composer-prompt'
   | 'dsh-composer-prompt'
   | 'claude-composer-prompt'
+  | 'doubao-composer-ready'
   | 'zcode-composer-prompt'
   | 'kimi-composer-prompt'
   | 'antigravity-composer-prompt'
