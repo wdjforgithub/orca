@@ -18,3 +18,9 @@ export function defaultDoubaoDataDir(
   const xdgDataHome = env.XDG_DATA_HOME?.trim() || join(homePath, '.local', 'share')
   return join(xdgDataHome, 'doubao_cli')
 }
+
+export const DOUBAO_HISTORY_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/
+
+export function doubaoHistoryDir(homePath: string): string {
+  return join(process.env.DOUBAO_HOME?.trim() || defaultDoubaoDataDir(homePath), 'orca-history')
+}

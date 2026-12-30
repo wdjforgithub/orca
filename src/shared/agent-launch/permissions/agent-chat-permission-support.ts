@@ -59,6 +59,7 @@ export const NATIVE_CHAT_AGENTS = [
   'codebuddy',
   'muse',
   'dsh',
+  'doubao',
   'qoder-cn',
   'zcode'
 ] as const
@@ -102,6 +103,7 @@ const AGENT_CHAT_PERMISSION_MODES_BY_AGENT: Record<
   codebuddy: CLAUDE_CHAT_PERMISSION_MODES,
   // Muse MSP supports Ask (onRequest, judge off), Auto (promptUnmatched, judge on), and Full access (allowAll).
   muse: ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES,
+  doubao: ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES,
   dsh: ACP_CHAT_PERMISSION_MODES,
   'qoder-cn': ACP_CHAT_PERMISSION_MODES,
   // ZCode native modes: build (ask), edit (accept-edits), yolo (full-access); auto is reserved/unimplemented.

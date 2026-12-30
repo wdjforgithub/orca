@@ -41,6 +41,7 @@ const CLAUDE_FAMILY_REQUIRED_VALUE_OPTIONS = [
 // Required values consume dash-leading text; boolean and optional-valued options are excluded.
 // Codex (clap) and OpenCode (yargs) never take a dash-leading value, so they have no entry.
 const AGENT_REQUIRED_VALUE_OPTIONS: Partial<Record<AgentType, readonly string[]>> = {
+  doubao: ['--skill-dir', '-C', '--model', '--effort', '--permission-mode'],
   claude: [
     ...CLAUDE_FAMILY_REQUIRED_VALUE_OPTIONS,
     '--autocompact',

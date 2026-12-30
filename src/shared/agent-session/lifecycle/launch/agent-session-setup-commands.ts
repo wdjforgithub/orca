@@ -134,6 +134,11 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     slashCommand: '/login',
     installCommand: 'npm install -g @tencent-ai/codebuddy-code'
   },
+  {
+    agent: 'doubao',
+    loginCommand: ['doubao', 'login', '--qr=small'],
+    loginEnv: { DOUBAO_CLI_NO_UPDATE_CHECK: '1' }
+  },
   // `dsh web` opens the local Models & credentials UI; users can also set DEEPSEEK_API_KEY.
   {
     agent: 'dsh',

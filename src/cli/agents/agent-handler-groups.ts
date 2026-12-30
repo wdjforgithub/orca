@@ -2,6 +2,11 @@ import type { HandlerGroup } from '../dispatch/handler-group-manifest'
 
 export const AGENT_HANDLER_GROUPS: readonly HandlerGroup[] = [
   {
+    name: 'doubao-history',
+    keys: ['agent doubao history', 'agent doubao import'],
+    load: async () => (await import('./doubao-history.js')).DOUBAO_HISTORY_HANDLERS
+  },
+  {
     name: 'agent-hooks',
     keys: ['agent hooks prepare-codex', 'agent hooks status', 'agent hooks off', 'agent hooks on'],
     load: async () => (await import('./agent-hooks.js')).AGENT_HOOK_HANDLERS

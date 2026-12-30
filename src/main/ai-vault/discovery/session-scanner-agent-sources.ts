@@ -28,6 +28,7 @@ import { resolveMuseSessionsDir } from '../../../shared/agent-hook-listener/prov
 import { KIRO_AGENT_SOURCE } from '../scanners/kiro/session-scanner-kiro-sources'
 
 import { OPENCLAW_AGENT_SOURCE } from '../scanners/openclaw/openclaw-session-layout'
+import { doubaoHistoryDir } from '#shared/doubao/doubao-data-dir'
 import { DSH_AGENT_SOURCE } from '../scanners/dsh/session-scanner-dsh-source'
 import { isOmpConversationDirectory } from '../scanners/omp/session-scanner-omp-subagent-transcripts'
 import {
@@ -297,6 +298,7 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
       ((depth === 1 || depth === 2) && /^\d{2}$/.test(name)) ||
       (depth === 3 && name !== 'subagents')
   },
+  doubao: { rootDirs: () => [doubaoHistoryDir(homedir())], extensions: ['.jsonl'] },
   dsh: DSH_AGENT_SOURCE
 }
 

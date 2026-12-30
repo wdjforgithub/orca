@@ -60,6 +60,7 @@ export function resumableStateFactoryFor(
       return grokAgentHostMetadataPath(candidate.file.path)
         ? (messages) => createCursorSessionResumeState(candidate.file, messages, 'grok')
         : null
+    case 'doubao':
     case 'devin':
     case 'hermes':
     case 'jcode':

@@ -1,6 +1,4 @@
-import { DOUBAO_ACP_DIALECT } from '../acp-dialects/doubao-dialect'
-import { publishDoubaoSessionToolEnv } from '../../doubao/doubao-session-tool-env'
-import { ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { DOUBAO_LAUNCH_SPEC } from '../../doubao/doubao-acp-launch-spec'
 import {
   customAcpPermissionValues,
   isDoubaoCustomAcp,
@@ -41,36 +39,26 @@ export function buildCustomAcpLaunchSpec(config: CustomAcpAgentConfig): AcpLaunc
       ...config.args,
       ...(fullAccess && !permissionModes ? fullAccessArgs : [])
     ],
-    env: doubao
-      ? {
-          DOUBAO_CLI_NO_UPDATE_CHECK: '1',
-          ...config.env,
-          [ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV]: 'doubao'
-        }
-      : (config.env ?? {}),
-    dialect: doubao ? DOUBAO_ACP_DIALECT : GENERIC_ACP_DIALECT,
-    loginCommand: config.loginCommand ?? [],
-    account: directoryAccountBinding(
-      process.platform === 'win32' ? 'USERPROFILE' : 'HOME',
-      (homePath) => homePath
-    ),
+    env: doubao ? { ...config.env, ...DOUBAO_LAUNCH_SPEC.env } : (config.env ?? {}),
+    dialect: doubao ? DOUBAO_LAUNCH_SPEC.dialect : GENERIC_ACP_DIALECT,
+    loginCommand: config.loginCommand ?? (doubao ? DOUBAO_LAUNCH_SPEC.loginCommand : []),
+    account: doubao
+      ? DOUBAO_LAUNCH_SPEC.account
+      : directoryAccountBinding(
+          process.platform === 'win32' ? 'USERPROFILE' : 'HOME',
+          (homePath) => homePath
+        ),
     installDirectories: () => [],
     ...(permissionModes
       ? {
           permissionModeConfig: {
-            values: permissionModes,
-            ...(doubao ? { fullAccessAnswersRequests: true, reopenReportsEnforcedMode: true } : {})
+            ...(doubao ? DOUBAO_LAUNCH_SPEC.permissionModeConfig : {}),
+            values: permissionModes
           }
         }
       : {}),
     ...(doubao
-      ? {
-          sharedServer: true,
-          sharedToolProcess: {
-            publishSessionEnv: publishDoubaoSessionToolEnv,
-            sessionEnvGap: async () => null
-          }
-        }
+      ? { sharedServer: true, sharedToolProcess: DOUBAO_LAUNCH_SPEC.sharedToolProcess }
       : {}),
     modelDiscovery: {
       kind: 'session',

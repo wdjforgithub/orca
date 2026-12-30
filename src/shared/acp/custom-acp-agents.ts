@@ -171,10 +171,21 @@ type CustomPermissionConfig = Pick<CustomAcpAgentConfig, 'permissionModes'> &
   Partial<Pick<CustomAcpAgentConfig, 'command' | 'args'>>
 
 export function isDoubaoCustomAcp({ command, args }: CustomPermissionConfig): boolean {
-  return (
-    /(?:^|[\\/])doubao(?:\.exe|\.cmd)?$/i.test(command ?? '') &&
-    ((args?.[0] === 'acp' && args[1] === 'serve') || args?.[0] === '--acp')
-  )
+  if (!/(?:^|[\\/])doubao(?:\.exe|\.cmd)?$/i.test(command ?? '') || !args) {
+    return false
+  }
+  let i = 0
+  while (i < args.length) {
+    const arg = args[i]
+    if (arg === '-C' || arg === '--skill-dir') {
+      i += 2
+    } else if (arg.startsWith('-C=') || arg.startsWith('--skill-dir=')) {
+      i++
+    } else {
+      return arg === '--acp' || (arg === 'acp' && args[i + 1] === 'serve')
+    }
+  }
+  return false
 }
 
 export function customAcpPermissionValues(
