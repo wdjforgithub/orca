@@ -1,8 +1,9 @@
+import { doubaoLoginRequired } from '#shared/agent-launch/installation/doubao-sign-in-status'
 import type { AcpDialect } from './acp-dialect'
 import { acpErrorDataWords, AcpAgentError } from '../transport/acp-errors'
 
 const DOUBAO_AUTH_PATTERN =
-  /login_required|doubao login|not signed in|authentication required|unauthorized|登录凭据或账号身份已失效|当前未登录|\u8bf7.*\u767b\u5f55/i
+  /login_required|doubao login|not signed in|authentication required|unauthorized|\u8bf7.*\u767b\u5f55/i
 
 const DOUBAO_SESSION_LOST_PATTERN = /session not found|unknown session|session.*does not exist/i
 
@@ -43,7 +44,10 @@ export const DOUBAO_ACP_DIALECT: AcpDialect = {
   // Doubao ACP accepts `text` and `resource_link` prompt blocks; image blocks fail with Invalid params.
   linksFileMentions: true,
   dropsPromptImages: true,
-  authenticationRequired: (error) => DOUBAO_AUTH_PATTERN.test(doubaoErrorMessage(error)),
+  authenticationRequired: (error) => {
+    const message = doubaoErrorMessage(error)
+    return DOUBAO_AUTH_PATTERN.test(message) || doubaoLoginRequired(message)
+  },
   sessionInOtherFolder: (error) =>
     /belongs to a different working directory/i.test(doubaoErrorMessage(error)),
   reopenRefusedKeepSession: (error) => doubaoErrorReason(error.data) === 'session_already_open',
