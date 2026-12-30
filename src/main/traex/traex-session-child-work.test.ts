@@ -93,11 +93,13 @@ it('keeps nested child activity out of root turns and stops only the named child
     expect(
       (await messages()).some((item) => JSON.stringify(item.body).includes('STRAY_TEXT'))
     ).toBe(false)
-    expect(
-      (await readTestJournalItems(journal))
-        .filter((item) => item.body.kind === 'turn')
-        .map((item) => (item.body.kind === 'turn' ? item.body.state : null))
-    ).toEqual(['completed'])
+    await expect
+      .poll(async () =>
+        (await readTestJournalItems(journal)).flatMap(({ body }) =>
+          body.kind === 'turn' ? [body.state] : []
+        )
+      )
+      .toEqual(['completed'])
     await expect
       .poll(async () =>
         evidence.some(
