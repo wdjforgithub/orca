@@ -70,6 +70,7 @@ export function useBrowserNewTabLinkedItems(
   const branchReview = review.prDisplay
   if (
     !branchReview?.url ||
+    branchReview.provider === 'codebase' ||
     branchReview.provider === 'unsupported' ||
     rows.some(
       (row) =>

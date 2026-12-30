@@ -40,6 +40,7 @@ export type GeneratedPullRequestFields = {
 }
 
 const PROVIDER_LABELS: Record<HostedReviewProvider, string> = {
+  codebase: 'Codebase',
   github: 'GitHub',
   gitlab: 'GitLab',
   bitbucket: 'Bitbucket',

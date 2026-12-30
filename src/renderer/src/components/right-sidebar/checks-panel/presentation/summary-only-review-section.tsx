@@ -15,6 +15,7 @@ import {
 import { getProviderChecksOutcome } from '../../../../../../shared/source-control/checks/provider-check-summary'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { CheckStatus } from '../../../../../../shared/github/pull-requests/pull-request-types'
+import { CodebaseReviewDetails } from './codebase-review-details'
 import { CHECK_COLOR, CHECK_ICON } from './check-presentation'
 
 function outcomeHeadline(outcome: CheckStatus | 'cancelled' | 'none', t: Translate): string {
@@ -86,13 +87,17 @@ export function SummaryOnlyHostedReviewChecks({
           ))}
         </div>
       )}
-      <p className="text-2xs text-muted-foreground">
-        {t(
-          'checksPanel.summaryOnly.viewOnProvider',
-          'Detailed checks and comments are available on {{provider}}.',
-          { provider: providerName }
-        )}
-      </p>
+      {review.provider === 'codebase' ? (
+        <CodebaseReviewDetails details={review.codebaseDetails} />
+      ) : (
+        <p className="text-2xs text-muted-foreground">
+          {t(
+            'checksPanel.summaryOnly.viewOnProvider',
+            'Detailed checks and comments are available on {{provider}}.',
+            { provider: providerName }
+          )}
+        </p>
+      )}
     </div>
   )
 }

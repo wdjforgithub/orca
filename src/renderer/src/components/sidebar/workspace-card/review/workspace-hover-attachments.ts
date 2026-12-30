@@ -162,7 +162,7 @@ export function getWorkspaceLinkedItemRows(
 }
 
 function liveReviewItem(review: WorktreeCardPrDisplay): WorkspaceAttachment | null {
-  if (!review.url || review.provider === 'unsupported') {
+  if (!review.url || review.provider === 'unsupported' || review.provider === 'codebase') {
     return null
   }
   return {

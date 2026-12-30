@@ -1,3 +1,4 @@
+import { recordCodebaseHostedReviewToPRCache } from '../../codebase/codebase-cleanup-cache-sync'
 import { posix, resolve } from 'node:path'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -110,6 +111,15 @@ export function registerHostedReviewForBranchHandler(
       { wake: args.wakeWslDistro === true, wslDistro: localGitOptions.wslDistro }
     )
     const review = read.review
+    if (review?.provider === 'codebase') {
+      recordCodebaseHostedReviewToPRCache({
+        store,
+        repo,
+        branch: args.branch,
+        review,
+        currentHeadOid: args.currentHeadOid
+      })
+    }
     // An empty URL can't be deduped, so every poll would count it again.
     if (review?.url && !stats.hasCountedPR(review.url)) {
       stats.record({

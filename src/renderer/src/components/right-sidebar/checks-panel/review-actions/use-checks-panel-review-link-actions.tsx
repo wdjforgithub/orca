@@ -13,6 +13,7 @@ type RefreshLinkedGitHubPullRequest = (linkedPRNumber: number) => Promise<void>
 // GitHub unlinks through useUnlinkGitHubPullRequest, which also records the suppression.
 const NON_GITHUB_REVIEW_LINK_KEY: Record<HostedReviewProvider, HostedReviewLinkKey | null> = {
   github: null,
+  codebase: null,
   gitlab: 'linkedGitLabMR',
   bitbucket: 'linkedBitbucketPR',
   'azure-devops': 'linkedAzureDevOpsPR',

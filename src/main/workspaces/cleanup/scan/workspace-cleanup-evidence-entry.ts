@@ -43,7 +43,10 @@ export const WorkspaceCleanupEvidenceRowSchema = lazyZodSchema(
   (): z.ZodType<WorkspaceCleanupEvidenceRow> => {
     const text = z.string().max(8_192)
     const count = z.number().int().nonnegative()
-    const review = z.object({ number: count, provider: z.literal('github') })
+    const review = z.object({
+      number: count,
+      provider: z.enum(['github', 'codebase'])
+    })
     return z.object({
       id: text,
       servedAt: z.number().nonnegative(),

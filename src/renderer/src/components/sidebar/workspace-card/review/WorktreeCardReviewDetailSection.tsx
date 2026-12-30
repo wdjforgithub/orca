@@ -40,7 +40,7 @@ export function WorktreeCardReviewDetailSection({
   }
   const label = getReviewLabel(review)
   const source =
-    review.provider === 'unsupported'
+    review.provider === 'unsupported' || review.provider === 'codebase'
       ? null
       : getWorkspaceAttachmentSourceLabel({
           provider: review.provider,

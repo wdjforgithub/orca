@@ -46,16 +46,16 @@ export function ChecksPanelReviewHeader({
   onLinkAnotherReview
 }: ChecksPanelReviewHeaderProps): React.JSX.Element {
   const t = useTranslate()
-  const reviewNumberLabel = review.provider === 'gitlab' ? `!${review.number}` : `#${review.number}`
-  const ReviewIcon = review.provider === 'gitlab' ? GitMerge : PullRequestIcon
+  const isMR = review.provider === 'gitlab' || review.provider === 'codebase'
+  const reviewNumberLabel = isMR ? `!${review.number}` : `#${review.number}`
+  const ReviewIcon = isMR ? GitMerge : PullRequestIcon
   const { providerName: reviewHostLabel, shortLabel: reviewShortLabel } = localizedHostedReviewCopy(
     resolveSupportedHostedReviewCopyProvider(review.provider),
     t
   )
-  const moreActionsLabel =
-    review.provider === 'gitlab'
-      ? t('auto.components.right.sidebar.ChecksPanel.gitlabMoreActions', 'More MR actions')
-      : t('auto.components.right.sidebar.ChecksPanel.653c105ecc', 'More PR actions')
+  const moreActionsLabel = isMR
+    ? t('auto.components.right.sidebar.ChecksPanel.gitlabMoreActions', 'More MR actions')
+    : t('auto.components.right.sidebar.ChecksPanel.653c105ecc', 'More PR actions')
   const openTitle = t(
     'auto.components.right.sidebar.ChecksPanel.5c88c6db07',
     'Open on {{value0}}',
@@ -122,7 +122,7 @@ export function ChecksPanelReviewHeader({
             {canLinkAnotherReview && (
               <DropdownMenuItem onSelect={onLinkAnotherReview}>
                 <Link className="size-3.5" />
-                {review.provider === 'gitlab'
+                {isMR
                   ? t(
                       'auto.components.right.sidebar.ChecksPanel.gitlabLinkAnother',
                       'Link another MR'
