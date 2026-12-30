@@ -83,6 +83,14 @@ export function reviewCopy(provider: HostedReviewProvider): {
   providerName: string
   authInstruction: string
 } {
+  if (provider === 'codebase') {
+    return {
+      shortLabel: 'MR',
+      reviewLabel: 'merge request',
+      providerName: 'Codebase',
+      authInstruction: 'Run bytedcli auth login'
+    }
+  }
   if (provider === 'gitlab') {
     return {
       shortLabel: 'MR',
@@ -130,6 +138,9 @@ export async function isProviderAuthenticated(
   executionHostId: ExecutionHostId,
   options: HostedReviewExecutionOptions = {}
 ): Promise<boolean> {
+  if (provider === 'codebase') {
+    return (await import('../codebase/codebase-mr-creation')).isCodebaseAuthenticated()
+  }
   if (provider === 'azure-devops') {
     return (
       await import('../azure-devops/pull-request-creation')

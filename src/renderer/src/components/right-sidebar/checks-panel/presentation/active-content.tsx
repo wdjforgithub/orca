@@ -141,7 +141,8 @@ export function ChecksPanelActiveContent({
     return null
   }
   const isDetailedReviewProvider = isDetailedChecksPanelReviewProvider(activeReview.provider)
-  const reviewShortLabel = activeReview.provider === 'gitlab' ? 'MR' : 'PR'
+  const reviewShortLabel =
+    activeReview.provider === 'gitlab' || activeReview.provider === 'codebase' ? 'MR' : 'PR'
   // A failed GitLab parent leads even when its partial job list passes; failed jobs keep their Fix.
   const shouldShowReviewTriageStrip =
     activeConflictReview !== null ||

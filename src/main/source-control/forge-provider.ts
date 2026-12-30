@@ -89,8 +89,14 @@ async function resolveCodebaseRepository(context: ForgeProviderRepositoryContext
 
 const codebaseForgeProvider = {
   id: 'codebase',
-  supportsReviewCreation: false,
+  supportsReviewCreation: true,
   resolveRepository: resolveCodebaseRepository,
+  async createReview(repoPath, input, executionHostId, options) {
+    const context = { repoPath, executionHostId, ...options }
+    const repo = await resolveCodebaseRepository(context)
+    const { createCodebaseMR } = await import('../codebase/codebase-mr-creation')
+    return createCodebaseMR(repo, repoPath, forgeConnectionId(context), input)
+  },
   async getReviewForBranch(input) {
     const repo = await resolveCodebaseRepository(input)
     if (!repo) {

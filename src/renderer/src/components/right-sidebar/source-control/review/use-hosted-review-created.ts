@@ -101,7 +101,7 @@ export function useSourceControlHostedReviewCreated({
       }
       try {
         const createdLink = resolveCreatedHostedReviewLink(result.provider, result.number)
-        if (worktreeId && result.provider !== 'unsupported') {
+        if (worktreeId && Object.keys(createdLink.worktree).length) {
           await updateWorktreeMeta(worktreeId, createdLink.worktree)
         }
         const linkedReviewNumbers = {
@@ -113,17 +113,10 @@ export function useSourceControlHostedReviewCreated({
           linkedGiteaPR,
           ...createdLink.lookup
         }
-        if (result.provider === 'gitlab') {
-          await fetchHostedReviewForBranch(repoPath, branch, {
-            force: true,
-            repoId,
-            ...linkedReviewNumbers
-          })
-          return
-        }
         if (result.provider !== 'github') {
           await fetchHostedReviewForBranch(repoPath, branch, {
             force: true,
+            active: true,
             repoId,
             ...linkedReviewNumbers
           })

@@ -29,6 +29,7 @@ export class BytedCliError extends Error {
 }
 
 export type BytedCliExecOptions = {
+  input?: string
   cwd?: string
   timeoutMs?: number
   signal?: AbortSignal
@@ -40,6 +41,7 @@ export type BytedCliRawRunner = (
   binary: string,
   args: readonly string[],
   options: {
+    input?: string
     cwd?: string
     timeoutMs: number
     maxBuffer: number
@@ -125,6 +127,7 @@ const defaultRunner: BytedCliRawRunner = async (binary, args, options) => {
   const result = await runProcess({
     program: binary,
     args,
+    input: options.input,
     cwd: options.cwd,
     timeoutMs: options.timeoutMs,
     maxOutputBytes: options.maxBuffer,
@@ -266,6 +269,7 @@ export async function runBytedCliJson(
     const timeoutMs = options.timeoutMs ?? DEFAULT_BYTEDCLI_TIMEOUT_MS
     const env = buildBytedCliEnv(options.env)
     const { stdout, stderr } = await activeRunner(binary, fullArgs, {
+      input: options.input,
       cwd: options.cwd,
       timeoutMs,
       maxBuffer: DEFAULT_BYTEDCLI_MAX_BUFFER_BYTES,

@@ -201,7 +201,6 @@ describe('codebase workspace cleanup integration', () => {
     const context = { repoPath: repo.path, executionHostId: 'local' as const }
     const provider = await getForgeProviderForRepository(context)
     expect(provider?.id).toBe('codebase')
-    expect(provider?.supportsReviewCreation).toBe(false)
     expect(await provider?.getReviewByNumber({ ...context, number: 13557 })).toMatchObject({
       provider: 'codebase',
       number: 13557
@@ -557,6 +556,64 @@ describe('codebase workspace cleanup integration', () => {
       headOid: rebasedHeadOid
     })
     expect(getWorkspaceCleanupMergeReasons(merge)).toEqual(['merged'])
+  })
+
+  it('creates a Codebase draft and resolves an uncertain submission without repeating a write', async () => {
+    const { repo } = createCodebaseGitFixture()
+    const provider = await getForgeProviderForRepository({
+      repoPath: repo.path,
+      executionHostId: 'local'
+    })
+    const input = {
+      provider: 'codebase' as const,
+      base: 'origin/master',
+      head: 'feat/item133-mr',
+      title: 'Work',
+      body: 'two\nlines',
+      draft: true
+    }
+    const mr = {
+      Number: 173,
+      SourceBranchName: input.head,
+      TargetBranchName: 'master',
+      Status: 'open',
+      Draft: true
+    }
+    let writes = 0
+    setBytedCliExecTestHooks({
+      runner: async (_command, args, options) => {
+        if (args.includes('list')) {
+          return { stdout: JSON.stringify({ data: { merge_requests: [mr] } }), stderr: '' }
+        }
+        writes += 1
+        if (writes > 1) {
+          throw new Error('timed out')
+        }
+        if (
+          !args.includes('--draft') ||
+          args.includes('--push') ||
+          options.input !== input.body ||
+          args[args.indexOf('--body-file') + 1] !== '-' ||
+          args[args.indexOf('--base') + 1] !== 'master' ||
+          args[args.indexOf('--remove-source-branch') + 1] !== 'false'
+        ) {
+          throw new Error('unexpected submission')
+        }
+        return {
+          stdout: JSON.stringify({ status: 'success', data: { MergeRequest: mr } }),
+          stderr: ''
+        }
+      }
+    })
+    const url = 'https://code.byted.org/ad/ads-infra-fe/merge_requests/173'
+    const create = () => provider?.createReview?.(repo.path, input, 'local')
+    expect(await create()).toEqual({ ok: true, number: 173, url })
+    expect(await create()).toMatchObject({
+      ok: false,
+      code: 'already_exists',
+      existingReview: { number: 173, url }
+    })
+    expect(writes).toBe(2)
   })
 
   it('never invokes bytedcli for non-Codebase (GitHub) repositories', async () => {

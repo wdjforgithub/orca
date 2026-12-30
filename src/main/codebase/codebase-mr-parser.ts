@@ -11,13 +11,13 @@ const GIT_OID_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i
 
 type JsonRecord = Record<string, unknown>
 
-function asRecord(value: unknown): JsonRecord | null {
+export function asRecord(value: unknown): JsonRecord | null {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
     ? (value as JsonRecord)
     : null
 }
 
-function readString(record: JsonRecord, keys: readonly string[]): string {
+export function readString(record: JsonRecord, keys: readonly string[]): string {
   for (const key of keys) {
     const value = record[key]
     if (typeof value === 'string') {
@@ -30,7 +30,7 @@ function readString(record: JsonRecord, keys: readonly string[]): string {
   return ''
 }
 
-function readPositiveInt(record: JsonRecord, keys: readonly string[]): number | null {
+export function readPositiveInt(record: JsonRecord, keys: readonly string[]): number | null {
   for (const key of keys) {
     const value = record[key]
     if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) {
@@ -132,7 +132,7 @@ function extractVersionCommits(
   }
 }
 
-function unwrapEnvelope(raw: unknown): JsonRecord {
+export function unwrapEnvelope(raw: unknown): JsonRecord {
   const root = asRecord(raw)
   if (!root) {
     throw new BytedCliError('invalid_json', 'Unexpected Codebase CLI response shape')
