@@ -50,7 +50,7 @@ function readCompatibleState(
 }
 
 export function normalizeCompatibleLifecycleEvent(
-  source: 'qoder' | 'qoder-cn' | 'codebuddy',
+  source: 'qoder' | 'qoder-cn' | 'codebuddy' | 'trae',
   state: HookListenerState,
   eventName: unknown,
   promptText: string,

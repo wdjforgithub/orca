@@ -42,6 +42,7 @@ export const PLAN_MODE_AGENTS: ReadonlySet<string> = new Set([
   'claude',
   'codex',
   'doubao',
+  'trae',
   'copilot',
   'kilo',
   'mimo-code',
@@ -55,6 +56,7 @@ export const PLAN_MODE_AGENTS: ReadonlySet<string> = new Set([
 export const INTERACTION_MODE_COMMAND_AGENTS: ReadonlySet<string> = new Set([
   'codex',
   'doubao',
+  'trae',
   'opencode',
   'opencode2',
   'zcode'

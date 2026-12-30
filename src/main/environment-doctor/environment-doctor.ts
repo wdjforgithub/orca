@@ -34,6 +34,7 @@ const AGENT_SIGN_IN_PROBES: Readonly<
     args: ['auth', 'status', '--verify'],
     signIn: 'doubao login --qr=small'
   },
+  trae: { command: 'traecli', args: ['login', 'status'], signIn: 'traecli login' },
   claude: { command: 'claude', args: ['auth', 'status'], signIn: 'claude auth login' },
   codex: { command: 'codex', args: ['login', 'status'], signIn: 'codex login --device-auth' }
 }

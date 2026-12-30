@@ -15,6 +15,7 @@ import opencode from './opencode.json'
 import opencode2 from './opencode2.json'
 import pi from './pi.json'
 import primeAgent from './prime-agent.json'
+import trae from './trae.json'
 import unknownPane from './unknown-pane.json'
 import zcode from './zcode.json'
 
@@ -54,6 +55,7 @@ export const RAW_BUNDLED_AGENT_STATE_RULE_FILES: readonly unknown[] = [
   opencode2,
   pi,
   primeAgent,
+  trae,
   unknownPane,
   zcode
 ]

@@ -99,3 +99,7 @@ export function createLegacyProviderTimelineIdentityScheme(input: {
       )
   }
 }
+
+export function isProviderTimelineTurnInNamespace(turnId: string, namespace: string): boolean {
+  return turnId.startsWith(`p:${providerTimelineKeyPart(namespace)}:`)
+}

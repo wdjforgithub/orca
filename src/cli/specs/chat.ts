@@ -3,6 +3,23 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 
 export const CHAT_COMMAND_SPECS: CommandSpec[] = [
   {
+    path: ['chat', 'trae'],
+    summary: 'Manage a running TRAE chat’s native queue and background tasks',
+    rootHelp: { section: 'Chats' },
+    usage:
+      'orca chat trae --session <id> --action <queue|add|update|delete|reorder|background|tasks|stop|usage> [--id <id>] [--text <message>] [--cursor <cursor>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'session', 'action', 'id', 'text', 'cursor'],
+    notes: [
+      'queue lists native TRAE messages. Pass the next cursor to read another page. add and update take --text. update replaces the entire input.',
+      'update and delete take a queued submission --id. reorder takes all queued ids, comma-separated in the desired order.',
+      'background moves the current turn to the background. tasks lists process ids. stop requires a process --id.'
+    ],
+    examples: [
+      'orca chat trae --session <sessionId> --action queue',
+      'orca chat trae --session <sessionId> --action reorder --id second,first'
+    ]
+  },
+  {
     path: ['chat', 'rename'],
     summary: 'Rename a chat tab',
     rootHelp: { section: 'Chats' },

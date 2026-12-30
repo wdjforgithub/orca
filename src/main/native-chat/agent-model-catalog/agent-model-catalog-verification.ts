@@ -16,7 +16,8 @@ export function agentModelListingExpired(entry: AgentModelCatalogEntry, now: num
     return false
   }
   const age = now - (entry.verifiedAt ?? entry.discovered.at)
-  return age < 0 || age >= EXPIRING_AGENT_MODEL_LISTING_TTL_MS
+  // TRAE embeds current load and remaining quota in each model listing.
+  return age < 0 || age >= (entry.agent === 'trae' ? 30_000 : EXPIRING_AGENT_MODEL_LISTING_TTL_MS)
 }
 
 /** Due for a reason that puts the listing itself in doubt, unlike its age. */

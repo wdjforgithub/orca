@@ -16,6 +16,7 @@ import {
   isCodexAppServerUnsupportedError
 } from '../../../../../codex/app-server/codex-app-server-session'
 import { CodexUsageApiKeyAuthError } from '../../../../../rate-limits/providers/codex/codex-rpc-rate-limit-mapper'
+import { TraexSessionAdapter } from '../../../../../traex/traex-session-adapter'
 import { readClaudeAccountUsage } from './claude-session-account-usage'
 import { readAntigravityAccountUsage } from './antigravity-session-account-usage'
 import { defineMethod, type RpcContext } from '../../../core'
@@ -131,6 +132,12 @@ const readCodexAccountUsage: SessionAccountUsageReader = async ({
   }
 }
 const READERS: Partial<Record<string, SessionAccountUsageReader>> = {
+  trae: async ({ host, record }) => {
+    const adapter = host.deps.agents.registration(record.provider)?.adapter
+    return adapter instanceof TraexSessionAdapter
+      ? adapter.readTraeUsage(record.sessionId)
+      : { status: 'failed' }
+  },
   codex: readCodexAccountUsage,
   claude: readClaudeAccountUsage,
   antigravity: readAntigravityAccountUsage

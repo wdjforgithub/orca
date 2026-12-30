@@ -28,6 +28,7 @@ export function captureStructuredExecutionOptions(
           ...(saved.ultracode
             ? { ultracode: selection.effort === ULTRACODE_EFFORT ? 'true' : saved.ultracode }
             : {}),
+          ...(saved.contextMode ? { contextMode: saved.contextMode } : {}),
           ...selection
         }
   // A missing Fast pick has a definite baseline on hosts that offer it.
@@ -63,12 +64,13 @@ export function captureStructuredExecutionOptions(
 export function openingMessageOptions(options: Readonly<Record<string, string>> | undefined): {
   options?: AgentSessionExecutionOptions
 } {
-  const { model, effort, ultracode, interactionMode } = options ?? {}
+  const { model, effort, ultracode, interactionMode, contextMode } = options ?? {}
   const captured = readAgentSessionExecutionOptions({
     ...(model ? { model } : {}),
     ...(effort ? { effort } : {}),
     ...(ultracode ? { ultracode } : {}),
-    ...(interactionMode ? { interactionMode } : {})
+    ...(interactionMode ? { interactionMode } : {}),
+    ...(contextMode ? { contextMode } : {})
   })
   return captured && Object.keys(captured).length > 0 ? { options: captured } : {}
 }

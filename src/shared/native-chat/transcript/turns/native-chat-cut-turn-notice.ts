@@ -27,6 +27,12 @@ import {
   STALE_SESSION_ROW_PREFIX
 } from '../../../agent-session/lifecycle/stopping/agent-session-stop-row-identity'
 import { isStructuredAgentSessionStartFailureRow } from '../../../agent-session/failures/structured-agent-session-start-failure-row-key'
+import { agentHostName } from '../../../agent-launch/catalog/agent-host-name'
+import {
+  CUT_TURN_NOTICE_ROW,
+  journalHarnessSwitch,
+  nativeChatAgentHistory
+} from '../native-chat-agent-history'
 import { hostStatesTurnScopes } from './native-chat-turn-membership'
 import {
   noteStreamedTextRevision,
@@ -36,8 +42,6 @@ import {
   noteRevisedInPlace,
   revisedInPlace
 } from '../../../agent-session/view/revised-in-place-lists'
-
-const CUT_TURN_NOTICE_ROW = 'cut-turn-notice:'
 
 type CutTurnNoticeContext = Pick<AgentSessionFailureWordsContext, 'agentName'>
 
@@ -130,6 +134,9 @@ function lastRowOfTurn(
   let last = turnIndex
   for (let index = turnIndex + 1; index < items.length; index += 1) {
     const item = items[index]!
+    if (journalHarnessSwitch(item)) {
+      break
+    }
     if (statesScopes) {
       if (item.turnScope?.kind === 'turn' && item.turnScope.turnItemId === turnItemId) {
         last = index
@@ -215,7 +222,11 @@ function cutTurnNoticesAfter(
   items.forEach((item, index) => {
     if (isCutRootTurn(item) && !explained.has(item.itemId)) {
       const last = lastRowOfTurn(items, index, statesScopes)
-      const notice = cutTurnNotice(item, items[last]!, statesScopes, context)
+      const agent = nativeChatAgentHistory(items).rowAgent(item.itemId)
+      const resolvedAgentName = agent ? agentHostName(agent) : context.agentName
+      const notice = cutTurnNotice(item, items[last]!, statesScopes, {
+        agentName: resolvedAgentName
+      })
       noticesAfter.set(last, [...(noticesAfter.get(last) ?? []), notice])
     }
   })

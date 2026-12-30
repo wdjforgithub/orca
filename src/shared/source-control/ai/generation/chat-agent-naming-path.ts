@@ -24,7 +24,7 @@ const SKIPPED = new Set([
   'dsh',
   'qoder-cn'
 ])
-const NATIVE = new Set(['grok', 'antigravity', 'muse', 'zcode'])
+const NATIVE = new Set(['grok', 'antigravity', 'muse', 'zcode', 'trae'])
 
 export function chatAgentNamingPath(agent: string): ChatAgentNamingPath {
   return SKIPPED.has(agent) ? 'skipped' : NATIVE.has(agent) ? 'native' : 'cli'

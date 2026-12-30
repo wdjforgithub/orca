@@ -19,6 +19,7 @@ import {
   listAntigravityTrustOwnedConfigs,
   removeOrcaCreatedAntigravityTrust
 } from '../../../agent-launch/trust/antigravity-workspace-trust-removal'
+import { markTraexWorkspaceTrusted } from '../../../traex/traex-workspace-trust'
 import type {
   CodexProjectTrustWorkerRequest,
   CodexProjectTrustWorkerResponse
@@ -71,6 +72,9 @@ export function handleCodexProjectTrustRequest(
         }
         return { id: request.id, ok: true }
       }
+      case 'grantTraex':
+        markTraexWorkspaceTrusted(request.workspacePath, request.configPath)
+        return { id: request.id, ok: true }
       case 'listOwnedConfigs':
         return {
           id: request.id,

@@ -98,6 +98,7 @@ export type AgentSessionRpcResults = {
   'chatMove.readChunk': { data: string }
   'chatMove.stageChunk': { size: number }
   'chatMove.discard': Record<string, never>
+  'agentSession.traeControl': Record<string, unknown>
   'agentSession.accountUsage': AgentSessionAccountUsage
   'agentSession.acknowledgeAttention': { acknowledged: boolean }
   'agentSession.adoptCodexThreadNames': Record<string, never>

@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { readEnvironmentVariable } from '../../../shared/shell/launch/environment-overlay'
 import { markQoderWorkspaceTrusted } from '../../qoder/workspace-trust'
 import { markQwenWorkspaceTrusted } from '../../qwen-code/workspace-trust'
+import { grantTraexWorkspaceTrustOffMain } from '../../codex/trust/project-trust/codex-project-trust-worker-client'
 import {
   type AgentTrustPreset,
   markAntigravityWorkspaceTrusted,
@@ -65,11 +66,12 @@ export const AGENT_TRUST_INHERITS_FROM_A_HOME: Record<AgentTrustPreset, boolean>
   'qoder-cn': true,
   'qwen-code': true,
   antigravity: false,
-  kimi: false
+  kimi: false,
+  trae: false
 }
 
-/** Exact-folder agents that load project config (Kimi: MCP servers) from a trusted home or root. */
-const AGENT_TRUST_UNSAFE_AT_A_HOME: ReadonlySet<AgentTrustPreset> = new Set(['kimi'])
+/** Exact-folder agents that load project config from a trusted home or root. */
+const AGENT_TRUST_UNSAFE_AT_A_HOME: ReadonlySet<AgentTrustPreset> = new Set(['kimi', 'trae'])
 
 /** Trust these agents’ starting folders; a workspace ancestor may not be a valid trust key. */
 export const AGENT_TRUST_KEYED_BY_START_FOLDER: Record<AgentTrustPreset, boolean> = {
@@ -81,7 +83,8 @@ export const AGENT_TRUST_KEYED_BY_START_FOLDER: Record<AgentTrustPreset, boolean
   'qoder-cn': false,
   'qwen-code': false,
   antigravity: false,
-  kimi: true
+  kimi: true,
+  trae: true
 }
 
 // Claude stores resolved paths; resolve also collapses .. when realpath fails.
@@ -158,6 +161,13 @@ async function writePreset(
         storedPath,
         host.kimiHome || join(host.agentHome, '.kimi-code')
       )
+    case 'trae': {
+      const traeHome = host.agentEnv?.TRAE_HOME?.trim() || join(host.agentHome, '.trae')
+      return grantTraexWorkspaceTrustOffMain(
+        storedPath,
+        resolve(storedPath, traeHome, 'traecli.toml')
+      )
+    }
   }
 }
 

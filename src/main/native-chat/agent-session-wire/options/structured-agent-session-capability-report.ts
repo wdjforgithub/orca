@@ -31,7 +31,11 @@ export function structuredAgentSessionCapabilityReport({
         : fork === 'tip'
           ? (live?.forkSupport ?? readAcpForkSupport(agent))
           : 'unsupported',
-    conversationCommands: compact ? ['clear', 'compact'] : ['clear'],
+    conversationCommands: [
+      'clear',
+      ...(compact ? ['compact' as const] : []),
+      ...(capabilities?.recap ? ['recap' as const] : [])
+    ],
     ...(compact && compactInstructions ? { compactInstructions: true } : {}),
     acceptsImages: imagePrompts === true && reported.acceptsImages !== false,
     steering: liveSteering

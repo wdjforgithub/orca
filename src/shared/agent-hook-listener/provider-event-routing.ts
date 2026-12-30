@@ -48,6 +48,8 @@ export function isNewTurnEvent(source: AgentHookSource, eventName: unknown): boo
       return eventName === 'SessionStart' || eventName === 'UserPromptSubmit'
     case 'codex':
       return eventName === 'SessionStart' || eventName === 'UserPromptSubmit'
+    case 'trae':
+      return eventName === 'SessionStart' || eventName === 'UserPromptSubmit'
     case 'gemini':
       return eventName === 'BeforeAgent'
     case 'antigravity':
@@ -108,6 +110,7 @@ export function isTurnEndEvent(source: AgentHookSource, eventName: unknown): boo
     case 'dsh':
     case 'zcode':
     case 'codex':
+    case 'trae':
     case 'antigravity':
     case 'droid':
     case 'devin':
@@ -230,6 +233,7 @@ export function extractToolFields(
     // Why: ZCode's hook runner writes Claude's `tool_name`/`tool_input`/`tool_response` aliases.
     // falls through
     case 'zcode':
+    case 'trae':
       return extractClaudeToolFields(eventName, hookPayload)
     case 'codex':
       return extractCodexToolFields(eventName, hookPayload)
