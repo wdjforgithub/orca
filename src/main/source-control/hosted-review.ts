@@ -29,6 +29,8 @@ function reviewLinkForProvider(
         linkedReviewNumber: input.linkedGitHubPR ?? null,
         fallbackReviewNumber: input.linkedGitHubPR == null ? (input.fallbackGitHubPR ?? null) : null
       }
+    case 'codebase':
+      return {}
     case 'gitlab':
       return { linkedReviewNumber: input.linkedGitLabMR ?? null }
     case 'bitbucket':

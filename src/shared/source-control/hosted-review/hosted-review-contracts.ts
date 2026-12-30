@@ -12,6 +12,7 @@ import type { GitHubRepositoryIdentity } from '../../github/repositories/reposit
 export type HostedReviewProvider =
   | 'github'
   | 'gitlab'
+  | 'codebase'
   | 'bitbucket'
   | 'azure-devops'
   | 'gitea'
@@ -21,7 +22,7 @@ export type HostedReviewState = 'open' | 'closed' | 'merged' | 'draft'
 
 // Bitbucket Cloud has no draft API; offering the toggle would publish live or fail.
 export function hostedReviewProviderSupportsDraft(provider: string): boolean {
-  return provider !== 'bitbucket'
+  return provider !== 'bitbucket' && provider !== 'codebase'
 }
 
 /** A linked review is identified by a positive integer PR/MR number. */

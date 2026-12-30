@@ -1,3 +1,4 @@
+import { backfillCodebaseCleanupPRCache } from '../../../codebase/codebase-cleanup-backfill'
 import {
   createHostPRCache,
   readHostPRForBackfill,
@@ -87,6 +88,7 @@ export async function backfillWorkspaceCleanupPRCache(args: {
   const { hostPRCache } = runtime.parts.commands
   if (hostPRCache) {
     await hostPRCache.backfill(options)
+    await backfillCodebaseCleanupPRCache({ store, runtime, worktreeId, worktreeIds, signal })
     return
   }
   if (!isWritablePRCacheStore(store)) {
@@ -98,6 +100,7 @@ export async function backfillWorkspaceCleanupPRCache(args: {
     desktopBackfills.set(store, entry)
   }
   await entry.cache.backfill(options)
+  await backfillCodebaseCleanupPRCache({ store, runtime, worktreeId, worktreeIds, signal })
 }
 
 /** Timestamp of the last answered backfill read for a PR, even when unchanged state skipped disk write. */

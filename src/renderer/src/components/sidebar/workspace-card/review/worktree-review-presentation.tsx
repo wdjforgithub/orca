@@ -9,7 +9,7 @@ export const STALE_REVIEW_SHIMMER =
   'stale-review-shimmer shimmer shimmer-duration-2400 shimmer-steps-30'
 
 export function getReviewLabel(review: WorktreeCardPrDisplay): 'MR' | 'PR' {
-  return review.provider === 'gitlab' ? 'MR' : 'PR'
+  return review.provider === 'gitlab' || review.provider === 'codebase' ? 'MR' : 'PR'
 }
 
 export function getReviewStatusLabel(
@@ -45,6 +45,9 @@ export function getReviewStatusLabel(
 }
 
 export function getProviderName(review: WorktreeCardPrDisplay): string {
+  if (review.provider === 'codebase') {
+    return 'Codebase'
+  }
   if (review.provider === 'gitlab') {
     return 'GitLab'
   }

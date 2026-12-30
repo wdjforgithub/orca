@@ -78,6 +78,52 @@ function hostedReviewExecutionArgs(
     : []
 }
 
+async function resolveCodebaseRepository(context: ForgeProviderRepositoryContext) {
+  const { getCodebaseRepoRef } = await import('../codebase/codebase-repo-detection')
+  return getCodebaseRepoRef(
+    context.repoPath,
+    forgeConnectionId(context),
+    getHostedReviewLocalGitOptions(context)
+  )
+}
+
+const codebaseForgeProvider = {
+  id: 'codebase',
+  supportsReviewCreation: false,
+  resolveRepository: resolveCodebaseRepository,
+  async getReviewForBranch(input) {
+    const repo = await resolveCodebaseRepository(input)
+    if (!repo) {
+      return null
+    }
+    const { lookupCodebaseMRForBranch, mapCodebaseMRToHostedReview } =
+      await import('../codebase/codebase-mr-lookup')
+    const outcome = await lookupCodebaseMRForBranch({
+      repo,
+      repoPath: input.repoPath,
+      branch: input.branch,
+      currentHeadOid: input.currentHeadOid,
+      connectionId: forgeConnectionId(input),
+      localGitOptions: getHostedReviewLocalGitOptions(input),
+      linkedMRNumber: input.linkedReviewNumber
+    })
+    if (outcome.kind === 'unavailable') {
+      throw new Error(outcome.message)
+    }
+    return outcome.kind === 'found' ? mapCodebaseMRToHostedReview(outcome.mr) : null
+  },
+  async getReviewByNumber(input) {
+    const repo = await resolveCodebaseRepository(input)
+    if (!repo) {
+      return null
+    }
+    const { getCodebaseMRByNumber, mapCodebaseMRToHostedReview } =
+      await import('../codebase/codebase-mr-lookup')
+    const mr = await getCodebaseMRByNumber(repo, input.number)
+    return mr ? mapCodebaseMRToHostedReview(mr) : null
+  }
+} satisfies ForgeProvider
+
 const gitLabForgeProvider = {
   id: 'gitlab',
   supportsReviewCreation: true,
@@ -306,6 +352,7 @@ const giteaForgeProvider = {
 
 // Preserve precedence when multiple providers can interpret a remote.
 export const FORGE_PROVIDERS = [
+  codebaseForgeProvider,
   gitLabForgeProvider,
   gitHubForgeProvider,
   bitbucketForgeProvider,

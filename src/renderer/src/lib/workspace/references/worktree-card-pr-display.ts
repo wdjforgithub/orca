@@ -55,6 +55,8 @@ function getLinkedReviewNumber(
   links: LinkedReviewNumbers
 ): number | null {
   switch (provider) {
+    case 'codebase':
+      return null
     case 'github':
       return links.linkedPR
     case 'gitlab':
