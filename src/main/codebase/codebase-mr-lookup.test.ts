@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { withCodebaseDetails } from './codebase-mr-details'
 import { DEFAULT_BYTEDCLI_CONCURRENCY, setBytedCliExecTestHooks } from './bytedcli-exec'
 import {
   getCodebaseHostedReviewForBranch,
@@ -276,4 +277,59 @@ describe('codebase MR branch lookup', () => {
       fetchedAt: 12345
     })
   })
+})
+
+it('keeps discussions but drops stale approvals and incomplete check verdicts', async () => {
+  const review = {
+    provider: 'codebase',
+    number: 15,
+    title: 'change',
+    url: 'https://code.byted.org/ad/ads-infra-fe/merge_requests/15',
+    headSha: HEAD_A,
+    state: 'open',
+    status: 'neutral',
+    updatedAt: '',
+    mergeable: 'UNKNOWN'
+  } as const
+  const status = {
+    merge_request: { number: 15, source_commit_id: HEAD_A },
+    review: { status: 'approved', approved_by: ['alice'] },
+    check_runs: {
+      total_count: 1,
+      items: [
+        {
+          Name: 'CI',
+          Status: 'completed',
+          Conclusion: 'success',
+          DetailsURL: 'javascript:alert(1)'
+        }
+      ]
+    }
+  }
+  const discussion = {
+    merge_request: { Number: 15 },
+    threads: [{ Comments: [{ CreatedBy: { Username: 'bob' }, Content: 'Update docs' }] }]
+  }
+  setBytedCliExecTestHooks({
+    runner: async (_, args) => ({
+      stdout: JSON.stringify({
+        status: 'success',
+        data: args.includes('status') ? status : discussion
+      }),
+      stderr: ''
+    }),
+    resetState: true
+  })
+  expect(await withCodebaseDetails(review)).toMatchObject({
+    status: 'success',
+    reviewDecision: 'APPROVED',
+    codebaseDetails: { status: { approvedBy: ['alice'], checks: [{ name: 'CI', url: null }] } }
+  })
+  status.check_runs.total_count = 2
+  expect((await withCodebaseDetails({ ...review })).status).toBe('neutral')
+  const newer = await withCodebaseDetails({ ...review, headSha: HEAD_B })
+  expect(newer.reviewDecision).toBeUndefined()
+  expect(newer.codebaseDetails?.discussion?.comments).toMatchObject([
+    { author: 'bob', text: 'Update docs' }
+  ])
 })

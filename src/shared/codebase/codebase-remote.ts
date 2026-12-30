@@ -1,3 +1,5 @@
+import type { PRCheckDetail } from '../github/checks/check-types'
+
 export const CODEBASE_HOSTS = ['code.byted.org', 'code-tx.byted.org'] as const
 
 export type CodebaseHost = (typeof CODEBASE_HOSTS)[number]
@@ -8,6 +10,22 @@ export type CodebaseRepoRef = {
 }
 
 export type CodebaseMRState = 'open' | 'draft' | 'merged' | 'closed'
+
+export type CodebaseReviewDetails = {
+  status?: {
+    reviewers: string[]
+    approvedBy: string[]
+    disapprovedBy: string[]
+    approvalsRequired?: number
+    failedGates: string[]
+    checks: PRCheckDetail[]
+    totalChecks: number
+  }
+  discussion?: {
+    total: number
+    comments: { author: string; text: string; createdAt: string; status: string }[]
+  }
+}
 
 export type CodebaseMRInfo = {
   repo: CodebaseRepoRef

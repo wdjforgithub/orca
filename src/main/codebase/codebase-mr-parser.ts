@@ -1,6 +1,6 @@
 import {
   buildCodebaseMRUrl,
-  isCodebaseUrl,
+  parseCodebaseMRUrl,
   type CodebaseMRInfo,
   type CodebaseMRState,
   type CodebaseRepoRef
@@ -196,7 +196,11 @@ export function parseCodebaseMRRecord(
     'TargetBranch'
   ])
   const rawUrl = readString(mr, ['URL', 'url', 'WebUrl', 'web_url'])
-  const url = isCodebaseUrl(rawUrl) ? rawUrl : buildCodebaseMRUrl(repo, number)
+  const parsed = parseCodebaseMRUrl(rawUrl)
+  const url =
+    parsed?.number === number && parsed.repo.path === repo.path
+      ? rawUrl
+      : buildCodebaseMRUrl(repo, number)
   const updatedAt = readString(mr, [
     'UpdatedAt',
     'updated_at',

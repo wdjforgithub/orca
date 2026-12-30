@@ -93,13 +93,23 @@ export async function readHostedReviewForBranch(
         connectionId,
         getHostedReviewLocalGitOptions(input)
       )
-      return lookup({
+      const read = await lookup({
         ...input,
         localGitExecOptions: {
           ...getHostedReviewLocalGitOptions(input),
           ghAccount: context.ghAccount
         }
       })
+      // Keep discussions out of shared branch listings and duplicate-creation checks.
+      if (
+        read.review?.provider === 'codebase' &&
+        !input.requireFreshAbsence &&
+        (input.active || input.userRefresh)
+      ) {
+        const { withCodebaseDetails } = await import('../codebase/codebase-mr-details')
+        return { ...read, review: await withCodebaseDetails(read.review) }
+      }
+      return read
     }
   )
 
