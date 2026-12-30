@@ -70,6 +70,7 @@ const logFileResolvers = {
       : jsonlLog(filePath),
   openclaw: jsonlLog,
   devin: jsonLog,
+  doubao: jsonlLog,
   droid: jsonlLog,
   cline: (filePath) => clineMessagesPathForMetadata(filePath) || null,
   // The primary wire path requires state contents unavailable in a History row.

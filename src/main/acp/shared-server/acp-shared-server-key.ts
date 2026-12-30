@@ -1,5 +1,6 @@
 // Deterministic launch identity for a shared ACP server: chats share a process only when binary,
 // version/mtime generation, launch flags, auth/account selection, and shared environment match.
+import { doubaoSkillArgs } from '../../doubao/doubao-skill-args'
 import { createHash } from 'node:crypto'
 import { stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -141,7 +142,10 @@ export async function acpSharedServerSpec(input: {
   const keptArgs = stripped ? launch.args.filter((arg) => !stripped.has(arg)) : [...launch.args]
   // Relative --add-dir resolves against the shared server base cwd (never per-chat worktree) so
   // chats across different workspaces keep one pooled server root per account.
-  const pathResolvedArgs = resolveRelativeSharedServerArgs(keptArgs, launch.cwd, cwd)
+  const pathResolvedArgs =
+    input.sharedToolProvider === 'doubao'
+      ? doubaoSkillArgs(keptArgs, launch.cwd, launch.env ?? {}, true)
+      : resolveRelativeSharedServerArgs(keptArgs, launch.cwd, cwd)
   // Normalize loopback NO_PROXY so relayed-MCP and plain chats share one server key and loopback works for all.
   const env: Record<string, string> = withLoopbackNoProxy(launch.env ?? {})
   for (const key of PER_CHAT_ENV_KEYS) {

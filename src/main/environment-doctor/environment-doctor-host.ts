@@ -49,6 +49,9 @@ export function createHostEnvironmentDoctorDeps(
     let env = options.guardGitPrompts
       ? { ...gitCredentialPromptGuardEnv(rawEnv), LC_ALL: 'C', LANGUAGE: 'C' }
       : rawEnv
+    if (program === 'doubao') {
+      env = { ...env, DOUBAO_CLI_NO_UPDATE_CHECK: '1' }
+    }
     // Even auth status can rotate a single-use login before the probe times out.
     if (program === 'claude' && args[0] === 'auth' && args[1] === 'status') {
       const deadline = AbortSignal.timeout(options.timeoutMs)

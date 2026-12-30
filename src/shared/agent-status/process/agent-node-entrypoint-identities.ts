@@ -33,7 +33,7 @@ export const EXACT_NODE_ENTRYPOINT_IDENTITIES: readonly {
     processName: 'prime-agent'
   },
   {
-    pattern: /(?:^|\/)node_modules\/@bytedance\/doubao-cli\/scripts\/run\.cjs$/,
+    pattern: /(?:^|\/)node_modules\/@bytedance(?:-dev)?\/doubao-cli\/scripts\/run\.cjs$/,
     agent: 'doubao',
     processName: 'doubao'
   },

@@ -3,6 +3,22 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 
 export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
   {
+    path: ['agent', 'doubao', 'history'],
+    summary:
+      'List unarchived Doubao sessions across directories and devices on the signed-in account',
+    usage: 'orca agent doubao history [--limit <n>] [--cursor <cursor>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'limit', 'cursor']
+  },
+  {
+    path: ['agent', 'doubao', 'import'],
+    summary: 'Import a local Doubao session snapshot into Session History',
+    usage: 'orca agent doubao import --id <session-id> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'id'],
+    notes: [
+      'Run in the session directory on the Orca host. Saves a private plaintext copy of prompts and responses for Session History. Re-import to refresh.'
+    ]
+  },
+  {
     path: ['agent', 'list'],
     summary: 'List agents, chats and terminals, with their Orca session IDs',
     rootHelp: {

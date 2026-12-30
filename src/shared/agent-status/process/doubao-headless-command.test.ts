@@ -5,6 +5,14 @@ const shim = 'node "C:/Program Files/node_modules/@bytedance/doubao-cli/scripts/
 
 it.each<[string, string | undefined]>([
   ['doubao.exe', 'doubao'],
+  ['doubao --skill-dir ./skills --plan', 'doubao'],
+  ['doubao --goal --skill-dir=./skills', 'doubao'],
+  [
+    'node /lib/node_modules/@bytedance-dev/doubao-cli/scripts/run.cjs --resume abc --skill-dir ./s',
+    'doubao'
+  ],
+  ['doubao --skill-dir ./skills -p -', undefined],
+  ['doubao --plan --goal -p task', undefined],
   [`${shim} -C "my project" -c`, 'doubao'],
   ['doubao -C=project --continue', 'doubao'],
   ['doubao --model=m --effort=high --permission-mode=ask_risky --resume=123', 'doubao'],

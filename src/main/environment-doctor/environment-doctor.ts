@@ -1,3 +1,4 @@
+import { classifyDoubaoSignIn } from '#shared/agent-launch/installation/doubao-sign-in-status'
 import { join } from 'node:path'
 import type {
   EnvironmentDoctorCheck,
@@ -28,6 +29,11 @@ const DISK_WARN_BYTES = 5 * GIB
 const AGENT_SIGN_IN_PROBES: Readonly<
   Record<string, { command: string; args: string[]; signIn: string }>
 > = {
+  doubao: {
+    command: 'doubao',
+    args: ['auth', 'status', '--verify'],
+    signIn: 'doubao login --qr=small'
+  },
   claude: { command: 'claude', args: ['auth', 'status'], signIn: 'claude auth login' },
   codex: { command: 'codex', args: ['login', 'status'], signIn: 'codex login --device-auth' }
 }
@@ -141,7 +147,13 @@ async function checkAgents(
           }
         )
       }
-      if (result.code === 0) {
+      const doubao = agent === 'doubao' ? classifyDoubaoSignIn(result) : null
+      if (doubao === 'unverified') {
+        return check('agents', 'agent.doubao', 'warn', 'Could not verify Doubao sign-in.', {
+          remediation: 'Run `doubao auth status --verify` in this environment.'
+        })
+      }
+      if (doubao ? doubao === 'signed-in' : result.code === 0) {
         return check('agents', `agent.${agent}`, 'pass', `${name} is installed and signed in.`)
       }
       // A CLI too old for the status verb also lands here, so this never fails the run.

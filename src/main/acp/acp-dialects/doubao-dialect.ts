@@ -2,7 +2,7 @@ import type { AcpDialect } from './acp-dialect'
 import { acpErrorDataWords, AcpAgentError } from '../transport/acp-errors'
 
 const DOUBAO_AUTH_PATTERN =
-  /login_required|doubao login|not signed in|authentication required|unauthorized|\u8bf7.*\u767b\u5f55/i
+  /login_required|doubao login|not signed in|authentication required|unauthorized|登录凭据或账号身份已失效|当前未登录|\u8bf7.*\u767b\u5f55/i
 
 const DOUBAO_SESSION_LOST_PATTERN = /session not found|unknown session|session.*does not exist/i
 
@@ -36,7 +36,9 @@ export const DOUBAO_ACP_DIALECT: AcpDialect = {
   // Doubao allows five seconds for prompt_cleanup before it confirms cancellation.
   steerCancelGraceMs: 8_000,
   replacesPoisonedSession: isDoubaoHistoryOnlyError,
-  // Doubao CLI 2.39+ exposes permission modes via `_permissions` without `category: 'mode'`.
+  interactionModes: { default: 'auto', plan: 'plan', useSetMode: true },
+  structuredPlanTasks: true,
+  // Permissions are independent of the advertised auto and plan interaction modes.
   permissionConfig: { defaultId: '_permissions' },
   // Doubao ACP accepts `text` and `resource_link` prompt blocks; image blocks fail with Invalid params.
   linksFileMentions: true,

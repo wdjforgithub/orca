@@ -200,7 +200,9 @@ export function resolveAgentLaunchCommand(
   )
   const effort = args.sessionOptions?.effort
   const startupEnv = {
-    ...(args.suppressStartupUpdatePrompt ? STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV[args.agent] : {}),
+    ...(args.suppressStartupUpdatePrompt || args.agent === 'doubao'
+      ? STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV[args.agent]
+      : {}),
     ...(args.agent === 'opencode' &&
     typeof effort === 'string' &&
     resolvedOptions.appliedValues.model !== undefined

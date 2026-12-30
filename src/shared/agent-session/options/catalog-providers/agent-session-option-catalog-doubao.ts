@@ -1,3 +1,4 @@
+import { removeAgentArgOption } from '../launch/agent-session-option-agent-args'
 import type { CommitMessageModelCapability } from '../../../source-control/ai/generation/commit-message-agent-spec'
 import { agentChoiceCliApply } from '../../../agent-launch/choices/agent-choice-cli-apply'
 import {
@@ -16,6 +17,25 @@ function doubaoFlag(name: string) {
     [{ kind: 'value', names: [name], lift: 'separate-and-long-equals' }],
     name
   )
+}
+
+const startMode: CatalogOption = {
+  id: 'doubaoMode',
+  label: 'Terminal start mode',
+  kind: {
+    type: 'select',
+    choices: [
+      { value: 'default', label: 'Default' },
+      { value: 'plan', label: 'Plan' },
+      { value: 'goal', label: 'Goal' }
+    ],
+    defaultValue: 'default'
+  },
+  apply: {
+    launchArgs: (value) => (value === 'plan' || value === 'goal' ? [`--${value}`] : []),
+    removeAgentArgs: (tokens) =>
+      removeAgentArgOption('doubao', tokens, ['--plan', '--goal'], undefined, false)
+  }
 }
 
 const effortApply = doubaoFlag('--effort')
@@ -41,7 +61,9 @@ export function doubaoCatalogModel(model: CommitMessageModelCapability): Catalog
     label: model.label,
     ...(model.isDefault ? { isDefault: true } : {}),
     declaredDefaultEffort: model.defaultThinkingLevel ?? null,
-    options: levels.length ? [doubaoEffort(levels, model.defaultThinkingLevel)] : []
+    options: levels.length
+      ? [doubaoEffort(levels, model.defaultThinkingLevel), startMode]
+      : [startMode]
   }
 }
 
@@ -51,7 +73,8 @@ export const DOUBAO_SESSION_OPTION_CATALOG: AgentSessionOptionCatalog = {
   modelApply: doubaoFlag('--model'),
   discoveredModelsAreAuthoritative: true,
   defaultModelIsCliDefault: true,
-  unknownModelOptions: [doubaoEffort(DOUBAO_EFFORT_LEVELS)],
+  exposesOptionsWithoutModel: true,
+  unknownModelOptions: [doubaoEffort(DOUBAO_EFFORT_LEVELS), startMode],
   listModels: {
     command: 'doubao model list --json',
     parse: (stdout) => parseDoubaoModelList(stdout).map(doubaoCatalogModel)

@@ -251,6 +251,9 @@ export function resolveTuiAgentLaunchEnv(
             typeof entry[1] === 'string' && (visitBaseEntry?.(entry[0], entry[1]) ?? true)
         )
       : undefined
+  if (agent === 'doubao') {
+    return { ...Object.fromEntries(own ?? []), DOUBAO_CLI_NO_UPDATE_CHECK: '1' }
+  }
   if (!hasTypedAgentPermission(settings) || !isTuiAgent(agent)) {
     const entries = own ?? Object.entries(getTuiAgentDefaultEnv(agent))
     if (!own) {

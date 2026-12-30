@@ -1,6 +1,13 @@
 import { scanInterpreterArgv } from './agent-command-line-entrypoint'
 
-const valueOptions = new Set(['-C', '--model', '--effort', '--permission-mode', '--resume'])
+const valueOptions = new Set([
+  '-C',
+  '--model',
+  '--effort',
+  '--permission-mode',
+  '--resume',
+  '--skill-dir'
+])
 
 export function isDoubaoNonInteractiveCommand(tokens: readonly string[]): boolean {
   const scanned = /(?:^|[\\/])node(?:\.exe)?$/i.test(tokens[0])
@@ -10,6 +17,8 @@ export function isDoubaoNonInteractiveCommand(tokens: readonly string[]): boolea
   for (let index = start; index < tokens.length; index += 1) {
     const token = tokens[index]
     if (
+      token === '--plan' ||
+      token === '--goal' ||
       token === '-c' ||
       token === '--continue' ||
       token === '--dangerously-bypass-approvals-and-sandbox'
