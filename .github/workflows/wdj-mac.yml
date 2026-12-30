@@ -1,0 +1,57 @@
+name: WDJ Mac
+
+on:
+  push:
+    branches: ['wdj/v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    if: github.repository == 'wdjforgithub/orca'
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      CARGO_BUILD_JOBS: '2'
+      RAYON_NUM_THREADS: '2'
+      GOMAXPROCS: '2'
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: pnpm/setup@v2
+        with:
+          install: false
+      - name: Install desktop dependencies
+        run: |
+          test "$(uname -m)" = arm64
+          rustup update stable --no-self-update
+          bash .github/scripts/install-desktop-dependencies.sh
+      - uses: ./.github/actions/install-mobile-dependencies
+      - name: Build desktop and native helpers
+        run: |
+          pnpm run build:desktop:assets
+          pnpm run build:native
+          pnpm run ensure:electron-runtime
+      - name: Package and verify the locally signed app
+        run: |
+          node config/scripts/desktop-distribution/macos/build-mac-local.mjs dmg --arm64 -c.mac.identity=- --publish never
+          app=dist/mac-arm64/Orca.app
+          lipo -verify_arch arm64 "$app/Contents/MacOS/Orca"
+          codesign --verify --strict "$app"
+          hdiutil verify dist/orca-macos-arm64.dmg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: orca-macos-arm64
+          path: dist/orca-macos-arm64.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
