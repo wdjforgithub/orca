@@ -28,6 +28,7 @@ import { MobileNativeChatRowOverlaysHost } from './transcript/message-actions/Mo
 import type { MobileLinkOpenMode } from '../../storage/preferences'
 import { nativeChatAskRequiresTerminal } from '../../../../src/shared/native-chat/native-chat-agent-support'
 import { tuiAgentDisplayName } from '../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
+import { nativeChatAgentHistory } from '../../../../src/shared/native-chat/transcript/native-chat-agent-history'
 import { MobileNativeChatNoticeContext } from './transcript/notices/mobile-native-chat-notice-context'
 import { useMobileChatCliUpdate } from './transcript/notices/use-mobile-chat-cli-update'
 import { useMobileAntigravityChatAccountSheet } from './transcript/notices/MobileAntigravityChatAccountSheet'
@@ -118,10 +119,8 @@ export function MobileNativeChatOverlayContent({
 }: MobileNativeChatOverlayProps): React.JSX.Element {
   const session = controller.nativeChatSession
   const agent = controller.nativeChatAgent ?? ''
-  const fullContent = useMobileNativeChatMessageDetail(
-    session.messages,
-    controller.nativeChatItemSource
-  )
+  const itemSource = controller.nativeChatItemSource
+  const fullContent = useMobileNativeChatMessageDetail(session.messages, itemSource)
   const slackPeople = useMemo(() => slackPeopleOf(session.messages), [session.messages])
   const folded = useMobileNativeChatProjection(
     fullContent.messages,
@@ -167,7 +166,6 @@ export function MobileNativeChatOverlayContent({
   })
   const visuals = useMobileNativeChatVisualRenderer(controller.nativeChatVisualSource)
   const replyReveals = useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)
-  const itemSource = controller.nativeChatItemSource
   const detailSource = useMobileNativeChatDetailSource(itemSource, fullContent.detail)
   const { mentionFiles, markdownLinks, openFile } = useMobileNativeChatFiles({
     controller,
@@ -228,10 +226,12 @@ export function MobileNativeChatOverlayContent({
     onToast
   )
   const cliUpdate = useMobileChatCliUpdate({ client: imageSource?.client ?? null, connState })
+  const agentHistory = nativeChatAgentHistory(controller.nativeChatTurnJournal?.items)
   const noticeView = useMemo(
     () => ({
+      agentHistory,
       hostName,
-      ...(agent ? { agentName: tuiAgentDisplayName(agent) ?? agent } : {}),
+      agentName: agent ? (tuiAgentDisplayName(agent) ?? agent) : undefined,
       onRunInTerminal: runInTerminal,
       usageLimit: controller.nativeChatUsageLimit,
       unresolvedFailureRows: controller.nativeChatUnresolvedFailureRows,
@@ -254,6 +254,7 @@ export function MobileNativeChatOverlayContent({
     }),
     [
       hostName,
+      agentHistory,
       agent,
       continuation,
       onClearSendError,

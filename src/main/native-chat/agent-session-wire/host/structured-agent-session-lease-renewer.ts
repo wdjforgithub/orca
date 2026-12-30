@@ -1,4 +1,7 @@
-import type { AgentSessionOwnerProbe } from '../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
+import {
+  isProvenDeadProbe,
+  type AgentSessionOwnerProbe
+} from '../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import {
   AGENT_SESSION_LEASE_TTL_MS,
@@ -21,11 +24,12 @@ export class StructuredAgentSessionLeaseRenewer {
 
   constructor(
     private readonly input: {
-      store: AgentSessionRecordStore
+      store: Pick<AgentSessionRecordStore, 'listLeaseHolders' | 'renewLease' | 'renewLeases'>
       probe: (record: AgentSessionRecord) => Promise<AgentSessionOwnerProbe>
       probeMany?: (
         records: readonly AgentSessionRecord[]
       ) => Promise<Map<string, AgentSessionOwnerProbe>>
+      childExited: (sessionId: string, fence: number) => boolean
       holdsLiveChild: (sessionId: string, fence: number) => boolean
       now: () => number
       logger: StructuredAgentSessionLogger
@@ -125,7 +129,15 @@ export class StructuredAgentSessionLeaseRenewer {
     results.forEach((result, index) => {
       if (result.status === 'rejected') {
         const renewal = renewals[index]
-        if (renewal) {
+        if (
+          renewal &&
+          !(
+            result.reason instanceof Error &&
+            result.reason.message === 'agent_session_ownership_unknown' &&
+            (isProvenDeadProbe(renewal.childProbe) ||
+              this.input.childExited(renewal.sessionId, renewal.fence))
+          )
+        ) {
           this.reportFailure(renewal.sessionId, result.reason)
         }
       }

@@ -5,6 +5,7 @@ import cline from './cline.json'
 import codex from './codex.json'
 import copilot from './copilot.json'
 import cursor from './cursor.json'
+import doubao from './doubao.json'
 import dsh from './dsh.json'
 import gemini from './gemini.json'
 import hermes from './hermes.json'
@@ -14,6 +15,7 @@ import opencode from './opencode.json'
 import opencode2 from './opencode2.json'
 import pi from './pi.json'
 import primeAgent from './prime-agent.json'
+import trae from './trae.json'
 import unknownPane from './unknown-pane.json'
 
 export function parseAgentStateRuleFiles(files: readonly unknown[]): AgentStateRulesFile[] {
@@ -42,6 +44,7 @@ export const RAW_BUNDLED_AGENT_STATE_RULE_FILES: readonly unknown[] = [
   codex,
   copilot,
   cursor,
+  doubao,
   dsh,
   gemini,
   hermes,
@@ -51,6 +54,7 @@ export const RAW_BUNDLED_AGENT_STATE_RULE_FILES: readonly unknown[] = [
   opencode2,
   pi,
   primeAgent,
+  trae,
   unknownPane
 ]
 

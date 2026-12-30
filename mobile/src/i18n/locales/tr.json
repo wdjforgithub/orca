@@ -920,6 +920,7 @@
       "reached": "{{agent}} kullanım sınırına ulaştı.",
       "reachedNamed": "{{agent}}, {{window}} sınırına ulaştı.",
       "theAgent": "Ajan",
+      "doubaoSharedServiceUnavailable": "Doubao could not connect to its shared CLI service. When other Doubao CLI sessions finish, close them on that host and retry.",
       "windowCredits": "ek kullanım",
       "windowSession": "oturum",
       "windowWeekly": "haftalık",

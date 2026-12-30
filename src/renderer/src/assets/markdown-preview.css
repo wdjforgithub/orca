@@ -20,6 +20,7 @@
 
 /* Why: padding, not max-width, keeps the body full width so annotated blocks can hang their rail into it. */
 .markdown-preview > .markdown-body {
+  font-family: var(--markdown-font-family), var(--font-sans);
   --md-measure: calc(var(--markdown-reading-measure-em) * 1em);
   --md-rail-space: 0px;
   /* Why: main's min(28cqw, 300px) of the shell, measured against the scroller's 64px-narrower content box. */
@@ -539,7 +540,8 @@
   padding: 0.2em 0.4em;
   border-radius: 5px;
   font-size: 0.88em;
-  font-family: var(--markdown-code-font-family, var(--font-mono, monospace));
+  font-family:
+    var(--markdown-font-family), var(--markdown-code-font-family, var(--font-mono, monospace));
 }
 
 .markdown-dark .markdown-body code {

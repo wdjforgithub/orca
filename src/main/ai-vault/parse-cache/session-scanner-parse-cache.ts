@@ -13,8 +13,9 @@ import { countSubagentTranscripts } from '../scanners/claude/session-scanner-sub
 import { countOmpSubagentTranscripts } from '../scanners/omp/session-scanner-omp-subagent-transcripts'
 import { fileVersionStamp, type SessionFileCandidate } from '../session-scanner-types'
 import { resumableStateFactoryFor } from './session-resume-state-factories'
+import { refreshSessionTitleFromIndex } from '../scanners/session-index-title-refresh'
+import { readSessionIndexTitle } from '../scanners/codex/session-scanner-codex-title-index'
 import { persistResumePoint, restoreResumePoint } from './session-resume-points'
-import { refreshCachedCodexTitle } from '../scanners/codex/session-scanner-codex-cached-title'
 import {
   getSessionParseCacheEntry,
   noteSessionParseCacheListed,
@@ -289,8 +290,13 @@ async function reuseCachedSession(
     }
   }
   // Index titles can change independently of the transcript signature.
-  if (session && candidate.agent === 'codex' && !isJournal) {
-    session = await waitForAiVaultScan(refreshCachedCodexTitle(candidate, session), signal)
+  if (session && (candidate.agent === 'codex' || candidate.agent === 'trae') && !isJournal) {
+    session = await waitForAiVaultScan(
+      refreshSessionTitleFromIndex(session, (sessionId) =>
+        readSessionIndexTitle(candidate.file.path, candidate.codexHome, sessionId)
+      ),
+      signal
+    )
   }
   throwIfAiVaultScanCancelled(signal)
   // An unchanged row needs no store: a row the hot tier evicted meanwhile would look new and be rewritten.

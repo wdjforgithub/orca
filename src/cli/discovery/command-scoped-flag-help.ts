@@ -16,6 +16,13 @@ const SKILLS_FORCE_FLAG_HELP =
   '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
 
 const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
+  'bot chats close': {
+    chat: '--chat <id>            Chat ID to close (accepts chat: prefix); repeat or pass positionally',
+    file: '--file <path|->        Read chat IDs from a file or stdin (-)',
+    stdin: '--stdin                Read chat IDs from stdin (whitespace/newline separated)',
+    force:
+      '--force                Close chats even if they have a live agent or unsettled active runs'
+  },
   'bot item add': {
     title: BOT_ITEM_TITLE_HELP,
     for: '--for bot:<name>       Make the item for another bot'

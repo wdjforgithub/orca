@@ -86,3 +86,21 @@ describe('checkAgentLaunchModelPreferences for the Grok effort ladder', () => {
     }
   })
 })
+
+describe('checkAgentLaunchModelPreferences for Trae', () => {
+  it('accepts a listed model and advertised effort and emits Trae flags', () => {
+    expect(
+      checkAgentLaunchModelPreferences({
+        agent: 'trae',
+        model: 'contract-id',
+        effort: 'high'
+      })
+    ).toEqual({ preferences: { model: 'contract-id', effort: 'high' } })
+    expect(
+      resolveAgentSessionOptionLaunch('trae', { model: 'contract-id', effort: 'high' }, [], false)
+    ).toMatchObject({
+      args: ['-m', 'contract-id', '-c', 'model_reasoning_effort=high'],
+      appliedValues: { model: 'contract-id', effort: 'high' }
+    })
+  })
+})

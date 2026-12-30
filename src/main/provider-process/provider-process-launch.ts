@@ -10,6 +10,8 @@ export type ProviderProcessLaunch = {
   env?: Record<string, string>
   /** Keys stripped after the overlay. */
   envToDelete?: readonly string[]
+  /** On macOS the Doubao ACP server can bootstrap a host-wide vendor daemon. */
+  sharedDoubaoService?: true
 }
 
 export function resolveProviderChildEnv(
@@ -25,4 +27,17 @@ export function resolveProviderChildEnv(
     delete childEnv[key]
   }
   return childEnv
+}
+
+export function resolveSupervisedProviderEnv(
+  launch: ProviderProcessLaunch,
+  baseEnv: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform
+): NodeJS.ProcessEnv {
+  const env = resolveProviderChildEnv(launch, baseEnv)
+  delete env.ORCA_PROVIDER_EXEC_SHARED_DOUBAO
+  if (platform === 'darwin' && launch.sharedDoubaoService) {
+    env.ORCA_PROVIDER_EXEC_SHARED_DOUBAO = '1'
+  }
+  return env
 }

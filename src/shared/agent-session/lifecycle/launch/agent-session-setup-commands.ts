@@ -133,6 +133,15 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     installCommand: 'npm install -g @deepseek-ai/dsh'
   },
   {
+    agent: 'doubao',
+    loginCommand: ['doubao', 'login'],
+    installCommand: 'npm install -g @bytedance/doubao-cli'
+  },
+  {
+    agent: 'trae',
+    loginCommand: ['traecli', 'login']
+  },
+  {
     agent: 'qoder-cn',
     loginCommand: ['qoderclicn'],
     slashCommand: '/login',

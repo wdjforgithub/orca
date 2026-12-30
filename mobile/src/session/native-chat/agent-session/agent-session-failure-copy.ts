@@ -12,6 +12,11 @@ export function mobileAgentSessionFailureSay(t: Translate): AgentSessionFailureS
   const copy: Record<AgentSessionFailureCopyId, (values: AgentSessionFailureCopyValues) => string> =
     {
       ...startFailureCopy(t),
+      doubaoSharedServiceUnavailable: () =>
+        t(
+          'session.failure.doubaoSharedServiceUnavailable',
+          AGENT_SESSION_FAILURE_COPY.doubaoSharedServiceUnavailable
+        ),
       antigravityAuthUnreachable: () =>
         t(
           'session.failure.antigravityAuthUnreachable',

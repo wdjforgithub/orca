@@ -39,7 +39,7 @@ export function drawsNonSuppressedUsageLimitRow(
  *  (`nativeChatTranscriptUsageLimitTurnItemId`), and any offering Antigravity sign-in recovery. */
 export function nativeChatUsageLimitNoticeDraws(
   transcriptTurnItemId: string | null,
-  offersAuthRecovery?: (block: NativeChatTextBlock) => boolean
+  offersAuthRecovery?: (block: NativeChatTextBlock, messageId: string) => boolean
 ): ((message: NativeChatMessage) => boolean) | undefined {
   if (transcriptTurnItemId === null && offersAuthRecovery === undefined) {
     return undefined
@@ -48,7 +48,8 @@ export function nativeChatUsageLimitNoticeDraws(
     const block = nativeChatUsageLimitNoticeBlock(message)
     return (
       block !== null &&
-      (block.usageLimitTurnItemId === transcriptTurnItemId || offersAuthRecovery?.(block) === true)
+      (block.usageLimitTurnItemId === transcriptTurnItemId ||
+        offersAuthRecovery?.(block, message.id) === true)
     )
   }
 }

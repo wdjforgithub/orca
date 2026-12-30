@@ -9,6 +9,8 @@ import {
   type HostedReviewInfo
 } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import { assertRemoteUrlReadable } from '../git/remotes/remote-url-probe'
+import { getCodebaseHostedReviewForBranch } from '../codebase/codebase-mr-lookup'
+import { getCodebaseRepoRef } from '../codebase/codebase-repo-detection'
 import { forgetGiteaPullRequestReads } from '../gitea/pull-request-read-forgetting'
 import type { ForgeProviderId } from './forge-provider'
 import { getForgeProviderForRepository } from './forge-provider-detection'
@@ -120,12 +122,29 @@ export async function readHostedReviewForBranch(
           ...(input.localGitExecOptions ? { localGitExecOptions: input.localGitExecOptions } : {})
         })
         if (!provider) {
+          const localGitOptions = getHostedReviewLocalGitOptions(input)
+          const codebaseRepo = await getCodebaseRepoRef(
+            input.repoPath,
+            connectionId,
+            localGitOptions
+          )
+          if (codebaseRepo) {
+            return getCodebaseHostedReviewForBranch({
+              repoPath: input.repoPath,
+              repo: codebaseRepo,
+              branch: branchName,
+              linkedMRNumber: input.linkedGitLabMR ?? input.linkedGitHubPR ?? null,
+              currentHeadOid: headOid,
+              connectionId,
+              localGitOptions
+            })
+          }
           // Detection swallows errors; probe reachability first so timeouts/relay loss cannot cache definitive no-review (P1-D).
           await assertRemoteUrlReadable({
             repoPath: input.repoPath,
             // The probe is the leaf that still dials: it takes the SSH target, not the host id.
             connectionId: hostedReviewSshConnectionId(input.executionHostId),
-            ...getHostedReviewLocalGitOptions(input)
+            ...localGitOptions
           })
           return null
         }

@@ -1,3 +1,4 @@
+import { nativeChatAgentHistory } from '../../../../../../../shared/native-chat/transcript/native-chat-agent-history'
 import { useEffect, useMemo, useRef } from 'react'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import type {
@@ -35,6 +36,7 @@ export function useStructuredAgentSessionDeliveryNotices(args: {
   )
   const startFailures = args.startFailures ?? loadedFailures
   const commandItemIds = useCommandItemIds(args.journalItems, hasRejected)
+  const agentHistory = hasRejected ? nativeChatAgentHistory(args.journalItems) : undefined
   const held = args.heldNotices
   const languageRevision = useUiLanguageRevision()
   const own = useMemo(
@@ -43,11 +45,12 @@ export function useStructuredAgentSessionDeliveryNotices(args: {
         pending,
         submissions,
         agentName,
+        agentHistory,
         startFailures,
         commandItemIds
       }),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- notice text is translated.
-    [pending, submissions, agentName, startFailures, commandItemIds, languageRevision]
+    [pending, submissions, agentName, agentHistory, startFailures, commandItemIds, languageRevision]
   )
   const notices = useMemo(() => (held?.size ? new Map([...held, ...own]) : own), [own, held])
   // Reuse unchanged notices/maps across submission batches to avoid rerendering rows.

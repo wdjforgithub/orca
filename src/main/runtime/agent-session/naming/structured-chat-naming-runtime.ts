@@ -4,7 +4,10 @@ import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
 import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { normalizeSourceControlAiSettings } from '../../../../shared/source-control/ai/settings/source-control-ai-settings'
 import { resolveSourceControlActionRecipe } from '../../../../shared/source-control/ai/source-control-ai-operation-policy'
-import { normalizeSourceControlActionRecipe } from '../../../../shared/source-control/ai/recipes/source-control-ai-actions'
+import {
+  DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES,
+  normalizeSourceControlActionRecipe
+} from '../../../../shared/source-control/ai/recipes/source-control-ai-actions'
 import {
   renderConversationNamePrompt,
   sanitizeGeneratedConversationName
@@ -96,7 +99,22 @@ export function structuredChatNamingDeps(
       // agy names a chat by sending Orca's prompt on the chat's sign-in, so only once opted in.
       const agyNamingAllowed = (): boolean =>
         getStore().getSettings().antigravityChatNaming === true
-      if (useChatAgent && (record.provider === 'grok' || record.provider === 'antigravity')) {
+      if (
+        useChatAgent &&
+        record.provider === 'trae' &&
+        recipe.commandInputTemplate ===
+          DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES.conversationName
+      ) {
+        const generateName = getStructuredAgentSessionHost()?.deps.adapter.generateConversationName
+        const name =
+          generateName && shouldExecute?.() !== false
+            ? await generateName({ record }).catch(() => null)
+            : null
+        if (name) {
+          return { name }
+        }
+      }
+      if (useChatAgent && ['grok', 'antigravity', 'trae'].includes(record.provider)) {
         const generateText = getStructuredAgentSessionHost()?.deps.adapter.generateText
         try {
           if (!generateText) {
@@ -125,7 +143,9 @@ export function structuredChatNamingDeps(
           throw new Error('The naming agent returned an empty title')
         } catch (error) {
           logger.warn('Native chat naming failed', { ...log, error })
-          return chatNamingFailure(record.provider === 'grok' ? 'grokFailed' : 'antigravityFailed')
+          return record.provider === 'trae'
+            ? chatNamingFailure('agentNotRun')
+            : chatNamingFailure(record.provider === 'grok' ? 'grokFailed' : 'antigravityFailed')
         }
       }
       const {

@@ -77,13 +77,12 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     // Why: `ante --prompt` is headless (runs once and exits), so launch the bare TUI and inject after startup.
     promptInjectionMode: 'stdin-after-start'
   },
-  trae: {
-    // Use TRAE CN’s unique traecli alias; unrelated bytedance/trae-agent also installs trae-cli.
-    detectCmd: 'traecli',
-    promptInjectionMode: 'argv',
-    // Cobra’s -- stops subcommands and flags from consuming prompt text such as help/config/-….
-    argvPromptSeparator: '--'
-  },
+  // prettier-ignore
+  doubao: { detectCmd: 'doubao', promptInjectionMode: 'stdin-after-start', draftPasteReadySignal: 'doubao-composer-ready', composerReadyCaptures: ['doubao-composer-ready'] },
+  // Use TRAE CN’s unique traecli alias; unrelated bytedance/trae-agent also installs trae-cli.
+  // Cobra’s -- stops subcommands and flags from consuming prompt text such as help/config/-….
+  // prettier-ignore
+  trae: { detectCmd: 'traecli', promptInjectionMode: 'argv', argvPromptSeparator: '--', preflightTrust: 'trae' },
   opencode: {
     detectCmd: 'opencode',
     promptInjectionMode: 'flag-prompt',
@@ -372,8 +371,7 @@ export function getTuiAgentLaunchCommand(
   platform: NodeJS.Platform,
   opts?: { isRemote?: boolean }
 ): string {
-  if (platform === 'linux' && skipsLinuxOrcaCliRename(opts?.isRemote)) {
-    return config.launchCmd
-  }
-  return config.launchCmdByPlatform?.[platform] ?? config.launchCmd
+  return platform === 'linux' && skipsLinuxOrcaCliRename(opts?.isRemote)
+    ? config.launchCmd
+    : (config.launchCmdByPlatform?.[platform] ?? config.launchCmd)
 }

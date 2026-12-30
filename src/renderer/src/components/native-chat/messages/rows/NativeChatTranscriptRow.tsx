@@ -1,3 +1,6 @@
+import type { NativeChatAgentHistory } from '../../../../../../shared/native-chat/transcript/native-chat-agent-history'
+import { agentHostName } from '../../../../../../shared/agent-launch/catalog/agent-host-name'
+import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import type { BotChatIdentity } from '../../../bots/use-bot-chat-identity'
 import { memo, useCallback, useContext } from 'react'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
@@ -32,6 +35,7 @@ import { NativeChatBotNeedsYouCards } from '../../bot-items/NativeChatBotNeedsYo
 /** Memoize shared context so unchanged rows keep their props during transcript updates. */
 export type NativeChatTranscriptRowContext = {
   turnBot?: BotChatIdentity | null
+  agentHistory?: NativeChatAgentHistory
   agentName?: string
   /** The agent's English name as its host writes it, for matching host words. */
   hostAgentName?: string
@@ -130,6 +134,8 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   } = slot
   // Rows drawn from the slot's own list: a note cluster's or a fold's members.
   const members = itemNotes ?? updates ?? [message]
+  const rowAgent =
+    message.role === 'system' ? context.agentHistory?.rowAgent(message.id) : undefined
   const deliveryNotice = context.deliveryNotices?.get(message.id)
   const predecessors = context.taskListPredecessors.get(message.id)
   const expanded = turnKey ? context.expandedTurnIds.has(turnKey) : undefined
@@ -223,8 +229,8 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       ) : (
         <MessageRow
           message={message}
-          agentName={context.agentName}
-          hostAgentName={context.hostAgentName}
+          agentName={rowAgent ? structuredAgentLabel(rowAgent) : context.agentName}
+          hostAgentName={rowAgent ? agentHostName(rowAgent) : context.hostAgentName}
           previousTodoWrite={predecessors?.todowrite}
           previousUpdatePlan={predecessors?.update_plan}
           revealedDiff={

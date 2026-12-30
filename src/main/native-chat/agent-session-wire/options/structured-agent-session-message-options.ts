@@ -7,22 +7,22 @@ import type { StructuredAgentSessionAdapter } from '../providers/structured-agen
 import type { StructuredAgentSessionProviderChild } from '../host/structured-agent-session-host-types'
 import type { AgentSessionExecutionOptions } from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
 
-/** A different Codex control needs a new turn: steer has no choice parameters. */
-export async function waitsForCodexTurnOptions(
+/** A different Codex/Trae control needs a new turn: steer has no choice parameters. */
+export async function waitsForProviderTurnOptions(
   record: Pick<AgentSessionRecord, 'provider' | 'sessionId' | 'providerSwitchedAtFence'> | null,
   journal: { reads: Pick<AgentSessionJournalReads, 'messageOptions'> },
   next: AgentJournalSubmission,
   child: StructuredAgentSessionProviderChild,
   adapter?: Pick<StructuredAgentSessionAdapter, 'captureMessageSteeringInputs'>
 ): Promise<boolean> {
-  if (record?.provider !== 'codex') {
+  if (record?.provider !== 'codex' && record?.provider !== 'trae') {
     return false
   }
   const options = await journal.reads.messageOptions(next.clientMessageId)
   if (!options.ordinaryMessage || !options.runningTurn) {
     return false
   }
-  return codexTurnOptionsDiffer(
+  return providerTurnOptionsDiffer(
     record,
     effectiveHandoverExecutionOptions(record, next),
     child,
@@ -30,13 +30,15 @@ export async function waitsForCodexTurnOptions(
   )
 }
 
-export function codexTurnOptionsDiffer(
+export const waitsForCodexTurnOptions = waitsForProviderTurnOptions
+
+export function providerTurnOptionsDiffer(
   record: Pick<AgentSessionRecord, 'provider' | 'sessionId'>,
   options: AgentSessionExecutionOptions | undefined,
   child: StructuredAgentSessionProviderChild,
   adapter?: Pick<StructuredAgentSessionAdapter, 'captureMessageSteeringInputs'>
 ): boolean {
-  if (record.provider !== 'codex') {
+  if (record.provider !== 'codex' && record.provider !== 'trae') {
     return false
   }
   const input = adapter?.captureMessageSteeringInputs?.({
@@ -46,3 +48,5 @@ export function codexTurnOptionsDiffer(
   }) ?? { kind: 'codex-unavailable' }
   return structuredMessageSteeringOptionsDiffer(input, options)
 }
+
+export const codexTurnOptionsDiffer = providerTurnOptionsDiffer

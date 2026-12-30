@@ -115,6 +115,13 @@ export async function grantCodexProjectTrustOffMain(
   }))
 }
 
+export async function grantTraexWorkspaceTrustOffMain(
+  workspacePath: string,
+  configPath: string
+): Promise<void> {
+  await request((id) => ({ id, kind: 'grantTraex', workspacePath, configPath }))
+}
+
 /**
  * Removes every Orca-created project trust entry for `projectPath`, wherever
  * recorded. Never throws: removal rides the worktree-removal path, which must

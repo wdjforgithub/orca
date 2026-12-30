@@ -1,3 +1,5 @@
+/* oxlint-disable max-lines -- merge-only provider attribution notices */
+import { agentHostName } from '../../../../../../src/shared/agent-launch/catalog/agent-host-name'
 import { MobileNativeChatGoalCheckNotice } from './MobileNativeChatGoalCheckNotice'
 import { mobileTuiAgentLabel } from '../../../../agents/mobile-tui-agents'
 import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '../../../../../../src/shared/agent-accounts/antigravity/antigravity-launch-messages'
@@ -86,7 +88,9 @@ export function MobileNativeChatNoticeRow({
   const [expanded, setExpanded] = useState(false)
   const detailId = useId()
   const copy = nativeChatNoticeCopy(t)
-  const names = useContext(MobileNativeChatNoticeContext)
+  const current = useContext(MobileNativeChatNoticeContext)
+  const rowAgent = cardId && current.agentHistory?.rowAgent(cardId)
+  const names = rowAgent ? { ...current, agentName: agentHostName(rowAgent) } : current
   const openForkSource = useContext(MobileNativeChatForkedFromContext)
   const notice = nativeChatNoticeBlock(blocks)
   const quiet = { fontScale, onLongPress, disclosureKey: cardId && `notice:${cardId}` }
@@ -178,7 +182,7 @@ export function MobileNativeChatNoticeRow({
   switch (look.kind) {
     case 'auto-review-denied':
     case 'settled-permission': {
-      const summary = nativeChatReviewNoticeSummary(look, names.agentName ?? look.agent, t)
+      const summary = nativeChatReviewNoticeSummary(look, look.agent ?? names.agentName, t)
       return (
         <View style={styles.onTextColumn}>
           <MobileNativeChatNoticeDisclosure

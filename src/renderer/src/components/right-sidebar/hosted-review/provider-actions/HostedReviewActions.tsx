@@ -18,6 +18,7 @@ import {
 import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
+import { isCodebaseUrl } from '../../../../../../shared/codebase/codebase-remote'
 import { resolveGitHubPRMergeMethods } from '../../../../../../shared/github/pull-requests/merge/pull-request-merge-methods'
 import { getPullRequestMergeMethodLabel } from '@/components/github/pull-request-confirmation-copy'
 import {
@@ -51,7 +52,7 @@ export default function HostedReviewActions({
   worktree,
   onRefreshReview
 }: {
-  review: HostedReviewActionInfo
+  review: HostedReviewActionInfo & { url?: string }
   githubPR?: PRInfo | null
   repo: Repo
   worktree: Worktree
@@ -185,6 +186,10 @@ export default function HostedReviewActions({
     // Share the delete funnel so skip-confirm, main-worktree, and child-workspace safeguards cannot drift.
     runWorktreeDelete(worktree.id, worktree.hostId ? { expectedHostId: worktree.hostId } : {})
   }, [worktree.hostId, worktree.id])
+
+  if (isCodebaseUrl(review.url) && review.state !== 'merged') {
+    return null
+  }
 
   if (review.state === 'draft' && (review.provider === 'github' || review.provider === 'gitlab')) {
     return (

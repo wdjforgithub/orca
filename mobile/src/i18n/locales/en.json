@@ -3591,6 +3591,7 @@
       "commandRefused": "This command didn't run.",
       "commandRefusedTryAgain": "This command didn't run. Try it again.",
       "theAgent": "The agent",
+      "doubaoSharedServiceUnavailable": "Doubao could not connect to its shared CLI service. When other Doubao CLI sessions finish, close them on that host and retry.",
       "providerStartFailed": "{{agent}} stopped before it finished starting.",
       "savedConversationMissing": "{{agent}} couldn't find this chat's saved conversation.",
       "claudeBackgroundSessionOwned": "Claude is already running this conversation in a background session; to continue here, find it with `claude agents` and stop it, which interrupts its work.",

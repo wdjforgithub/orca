@@ -13,12 +13,13 @@ import {
 } from '../../../agent-launch/permissions/tui-agent-permission-choice'
 import { agentChatPermissionModes } from '../../../agent-launch/permissions/agent-chat-permission-support'
 
-/** Agents whose model an action can pick: the ones whose session catalog lists models. */
+/** Agents whose model an action can pick: the ones whose session catalog accepts launch preferences. */
 export function sourceControlActionAgentPicksModel(
   agent: string | null | undefined
 ): agent is TuiAgent {
   return (
-    isTuiAgent(agent) && Boolean(getAgentSessionOptionLaunchCatalog(agent)?.modelApply.launchArgs)
+    isTuiAgent(agent) &&
+    getAgentSessionOptionLaunchCatalog(agent)?.supportsWorkerLaunchPreferences === true
   )
 }
 

@@ -49,6 +49,8 @@ export function getAgentResumeArgv(
       return providerSession.key === 'conversation_id' ? ['cursor-agent', '--resume', id] : null
     case 'codex':
       return providerSession.key === 'session_id' ? ['codex', 'resume', id] : null
+    case 'trae':
+      return providerSession.key === 'session_id' ? ['traecli', 'resume', id] : null
     case 'qoder-cn':
       return providerSession.key === 'session_id' ? ['qoderclicn', '--resume', id] : null
     case 'qwen-code':
@@ -76,6 +78,8 @@ export function getAgentResumeArgv(
       return providerSession.key === 'session_id' ? ['mimo', '--session', id] : null
     case 'droid':
       return providerSession.key === 'session_id' ? ['droid', '--resume', id] : null
+    case 'doubao':
+      return providerSession.key === 'session_id' ? ['doubao', '--resume', id] : null
     case 'grok':
       return providerSession.key === 'session_id' ? ['grok', '--resume', id] : null
     case 'devin':
@@ -128,6 +132,7 @@ const FORK_ARGV: Partial<
 const FORKS_THROUGH_CHAT: ReadonlySet<string> = new Set<ResumableTuiAgent>([
   'opencode',
   'opencode2',
+  'trae',
   'omp'
 ])
 

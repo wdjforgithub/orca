@@ -202,13 +202,13 @@ export function NativeChatNoticeRow({
     return (
       <NativeChatAutoReviewDenialRow
         denial={look.denial}
-        agent={agentName ?? look.agent}
+        agent={look.agent ?? agentName}
         itemId={messageId}
       />
     )
   }
   if (look.kind === 'settled-permission') {
-    const agent = agentName ?? look.agent
+    const agent = look.agent ?? agentName
     const summary =
       look.decision === 'approved'
         ? t(

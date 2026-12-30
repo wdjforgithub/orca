@@ -5,6 +5,7 @@ import { acpStructuredAgentDefinition } from '../acp/session/acp-structured-agen
 import { CLAUDE_STRUCTURED_AGENT } from '../claude/structured/claude-structured-agent-definition'
 import { CODEX_STRUCTURED_AGENT } from '../codex/structured/launch/codex-structured-agent-definition'
 import { PI_RPC_AGENT } from '../pi/rpc-agent-definition'
+import { TRAEX_STRUCTURED_AGENT } from '../traex/traex-agent-definition'
 import { botSessionInstructions } from './bot-session-instructions'
 import type { BotTurnContext } from './bot-turn-context'
 
@@ -15,6 +16,7 @@ describe('standing instructions on every start', () => {
         CLAUDE_STRUCTURED_AGENT,
         CODEX_STRUCTURED_AGENT,
         PI_RPC_AGENT,
+        TRAEX_STRUCTURED_AGENT,
         ...ACP_LAUNCH_SPECS.map(acpStructuredAgentDefinition)
       ].map((definition) => [definition.agent, definition.instructionsEachStart])
     )
@@ -43,7 +45,9 @@ describe('standing instructions on every start', () => {
       cline: true,
       devin: false,
       codebuddy: true,
+      trae: false,
       dsh: true,
+      doubao: true,
       'qoder-cn': true
     })
   })

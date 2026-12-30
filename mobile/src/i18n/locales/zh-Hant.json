@@ -924,6 +924,7 @@
       "reached": "{{agent}} 已達用量上限。",
       "reachedNamed": "{{agent}} 已達 {{window}} 上限。",
       "theAgent": "代理程式",
+      "doubaoSharedServiceUnavailable": "Doubao could not connect to its shared CLI service. When other Doubao CLI sessions finish, close them on that host and retry.",
       "windowCredits": "額外用量",
       "windowSession": "工作階段",
       "windowWeekly": "每週",

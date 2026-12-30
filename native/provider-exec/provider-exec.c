@@ -291,6 +291,7 @@ enum { TREE_UNPROVABLE = -2 };
 enum { REAPER_UNPROVEN = -1, REAPER_START_UNREAD = -2 };
 // Inherited by every tool the CLI starts, so one reparented to launchd is still found on macOS.
 #define TREE_TAG_NAME "ORCA_PROVIDER_TREE"
+#define SHARED_DOUBAO_MODE "ORCA_PROVIDER_EXEC_SHARED_DOUBAO"
 
 // Exact process identities kept sorted, so each lookup is a binary search.
 struct identity {
@@ -314,6 +315,7 @@ struct watcher {
     int reaper_fd;
     long long leader_start;
     char tree_tag[64];
+    int doubao_shared_service;
     long long next_sweep_ns;
     int swept_group_gone;
     // Exact identities already sent TERM, so each gets it once and none is skipped.
@@ -436,6 +438,10 @@ struct proc_row {
     long long start;
     int zombie;
     int stale;
+#if defined(__APPLE__)
+    int doubao_candidate;
+    int shared_root;
+#endif
 };
 
 #if defined(__APPLE__)
@@ -468,6 +474,11 @@ static void row_from_kinfo(const struct kinfo_proc *k, struct proc_row *row) {
     row->start = kinfo_start(k);
     row->zombie = k->kp_proc.p_stat == SZOMB;
     row->stale = 0;
+    row->shared_root = 0;
+    const char *name = k->kp_proc.p_comm;
+    row->doubao_candidate = strcmp(name, "doubao") == 0 ||
+        strcmp(name, "file_utils_host") == 0 || strcmp(name, "doubao_mcp_helpe") == 0 ||
+        strcmp(name, "doubao_mcp_helper") == 0;
 }
 
 static int read_row(pid_t pid, struct proc_row *row) {
@@ -526,14 +537,18 @@ static struct proc_row *read_table(size_t *count) {
 #define XPC_SERVICE_ENTRY "XPC_SERVICE_NAME="
 #define XPC_APP_SERVICE_ENTRY XPC_SERVICE_ENTRY "application."
 
-// 1 tagged, 0 read in full without the tag or as another app's job, -1 unreadable right now.
-// Reads the environment the process was exec'd with; unreadable means not provably ours.
-static int carries_tree_tag(pid_t pid, const char *tag) {
+struct proc_args {
+    const char *path;
+    const char *first;
+    const char *end;
+    int argc;
+};
+
+// KERN_PROCARGS2 contains the exec path, NUL padding, argc arguments, then the environment.
+static int read_proc_args(pid_t pid, struct proc_args *out) {
     static char *args;
     static size_t args_max;
-    static const char *own_service;
     if (args == NULL) {
-        own_service = getenv("XPC_SERVICE_NAME");
         int max_mib[] = {CTL_KERN, KERN_ARGMAX};
         int max = 0;
         size_t max_size = sizeof max;
@@ -548,15 +563,58 @@ static int carries_tree_tag(pid_t pid, const char *tag) {
     if (sysctl(mib, 3, args, &size, NULL, 0) != 0 || size < sizeof(int)) {
         return -1;
     }
-    int argc;
-    memcpy(&argc, args, sizeof argc);
-    // Only environment entries count. An empty argv[0] merges into the exec path's padding, which
-    // can only hide a tag (a miss), never admit one.
-    const char *p = memchr(args + sizeof argc, '\0', size - sizeof argc);
-    const char *end = args + size;
-    while (p != NULL && p < end && *p == '\0') {
+    memcpy(&out->argc, args, sizeof out->argc);
+    out->path = args + sizeof out->argc;
+    out->end = args + size;
+    const char *p = memchr(out->path, '\0', (size_t)(out->end - out->path));
+    if (p == NULL || out->argc <= 0) {
+        return -1;
+    }
+    while (p < out->end && *p == '\0') {
         p++;
     }
+    out->first = p;
+    return 0;
+}
+
+// The service has a separate process group even when it still shares the ACP session ID.
+static int is_doubao_shared_root(const struct proc_row *row) {
+    struct proc_args args;
+    if (read_proc_args(row->pid, &args) != 0) {
+        return 0;
+    }
+    const char *slash = strrchr(args.path, '/');
+    const char *name = slash == NULL ? args.path : slash + 1;
+    if (strcmp(name, "file_utils_host") == 0 || strcmp(name, "doubao_mcp_helper") == 0) {
+        return 1;
+    }
+    if (strcmp(name, "doubao") != 0) {
+        return 0;
+    }
+    const char *p = args.first;
+    for (int i = 0; i < args.argc && p < args.end; i++) {
+        const char *z = memchr(p, '\0', (size_t)(args.end - p));
+        if (z == NULL) {
+            return 0;
+        }
+        if (i > 0 && (strcmp(p, "--type=service") == 0 || strcmp(p, "--type=crashpad-handler") == 0)) {
+            return 1;
+        }
+        p = z + 1;
+    }
+    return 0;
+}
+
+// 1 tagged, 0 not owned, -1 unreadable. Only environment entries count.
+static int carries_tree_tag(pid_t pid, const char *tag) {
+    struct proc_args args;
+    if (read_proc_args(pid, &args) != 0) {
+        return -1;
+    }
+    const char *own_service = getenv("XPC_SERVICE_NAME");
+    const char *p = args.first;
+    const char *end = args.end;
+    int argc = args.argc;
     size_t tag_length = strlen(tag);
     int tagged = 0;
     for (int i = 0; p != NULL && p < end && (i < argc || *p != '\0'); i++) {
@@ -885,7 +943,7 @@ static int tagged_once(struct watcher *w, const struct proc_row *row) {
     if (identity_find(&w->untagged, row->pid, row->start) != NULL) {
         return 0;
     }
-    int tagged = carries_tree_tag(row->pid, w->tree_tag);
+    int tagged = w->tree_tag[0] != '\0' ? carries_tree_tag(row->pid, w->tree_tag) : 0;
     if (tagged == 0 && identity_reserve(&w->untagged)) {
         identity_append(&w->untagged, row->pid, row->start);
     }
@@ -977,7 +1035,7 @@ static size_t row_top(struct watcher *w, struct tree_scan *scan, size_t *top, si
     while (top[at] == UNRESOLVED_TOP && depth < scan->n) {
         scan->chain[depth++] = at;
         const struct proc_row *row = &scan->rows[at];
-        if (row->stale || row->pid == self || row->pid == w->reaper || row->pid <= 1) {
+        if (row->shared_root || row->stale || row->pid == self || row->pid == w->reaper || row->pid <= 1) {
             break;
         }
         if ((scan->leader_alive && row->ppid == w->group) || row->ppid == 1) {
@@ -1058,6 +1116,16 @@ static int resolve_members(struct watcher *w, struct tree_scan *scan) {
     if (t.top == NULL || t.start == NULL || t.order == NULL || t.queue == NULL || t.roots == NULL) {
         goto done;
     }
+    if (w->doubao_shared_service) {
+        for (size_t i = 0; i < n; i++) {
+            struct proc_row *row = &scan->rows[i];
+            if (row->doubao_candidate && !row->zombie && !row->stale && row->uid == geteuid() &&
+                    row->pgid != w->group && row->start >= w->leader_start &&
+                    is_doubao_shared_root(row) && same_identity(row)) {
+                row->shared_root = 1;
+            }
+        }
+    }
     for (size_t i = 0; i < n; i++) {
         t.top[i] = UNRESOLVED_TOP;
         scan->state[i] = TREE_OUTSIDE;
@@ -1092,7 +1160,10 @@ static int resolve_members(struct watcher *w, struct tree_scan *scan) {
         }
     }
     qsort(t.roots, t.root_count, sizeof *t.roots, compare_session_root);
-    open_session(scan, &t, w->group);
+    // A reparented shared tool can remain in the ACP session, but never in its group.
+    if (!w->doubao_shared_service) {
+        open_session(scan, &t, w->group);
+    }
     for (size_t head = 0; head < t.queued; head++) {
         size_t top = t.queue[head];
         for (size_t k = t.start[top]; k < t.start[top + 1]; k++) {
@@ -1103,7 +1174,8 @@ static int resolve_members(struct watcher *w, struct tree_scan *scan) {
                 continue;
             }
             pid_t sid = getsid(row->pid);
-            if (sid > 0 && session_unopened(&t, sid) && same_identity(row)) {
+            if (sid > 0 && (!w->doubao_shared_service || sid != w->group) &&
+                    session_unopened(&t, sid) && same_identity(row)) {
                 open_session(scan, &t, sid);
             }
         }
@@ -1990,13 +2062,16 @@ static _Noreturn void run_leader(struct watcher *watcher, char *command[]) {
         fail(EXIT_BOOTSTRAP);
     }
     watcher->leader_start = leader_row.start;
-    // Random, so no unrelated process can carry it by deriving it from public process data.
-    unsigned char nonce[16];
-    arc4random_buf(nonce, sizeof nonce);
-    int tag_length = snprintf(watcher->tree_tag, sizeof watcher->tree_tag, TREE_TAG_NAME "=");
-    for (size_t i = 0; i < sizeof nonce; i++) {
-        tag_length += snprintf(watcher->tree_tag + tag_length,
-                               sizeof watcher->tree_tag - (size_t)tag_length, "%02x", nonce[i]);
+    // Doubao's vendor daemon and its tools can outlive this server across every Orca instance.
+    if (!watcher->doubao_shared_service) {
+        // Random, so no unrelated process can derive it from public process data.
+        unsigned char nonce[16];
+        arc4random_buf(nonce, sizeof nonce);
+        int tag_length = snprintf(watcher->tree_tag, sizeof watcher->tree_tag, TREE_TAG_NAME "=");
+        for (size_t i = 0; i < sizeof nonce; i++) {
+            tag_length += snprintf(watcher->tree_tag + tag_length,
+                                   sizeof watcher->tree_tag - (size_t)tag_length, "%02x", nonce[i]);
+        }
     }
 #endif
 
@@ -2041,7 +2116,8 @@ static _Noreturn void run_leader(struct watcher *watcher, char *command[]) {
     }
     sigprocmask(SIG_SETMASK, &saved_mask, NULL);
 #if defined(__APPLE__)
-    if (setenv(TREE_TAG_NAME, strchr(watcher->tree_tag, '=') + 1, 1) != 0) {
+    if ((watcher->doubao_shared_service ? unsetenv(TREE_TAG_NAME)
+            : setenv(TREE_TAG_NAME, strchr(watcher->tree_tag, '=') + 1, 1)) != 0) {
         fail(EXIT_BOOTSTRAP);
     }
 #endif
@@ -2176,7 +2252,17 @@ int main(int argc, char *argv[]) {
     close_inherited_fds_from(INPUT_FD + 1);
 #endif
 
+#if defined(__APPLE__)
+    const char *shared_doubao = getenv(SHARED_DOUBAO_MODE);
+    int doubao_shared_service = shared_doubao != NULL && strcmp(shared_doubao, "1") == 0;
+    if (unsetenv(SHARED_DOUBAO_MODE) != 0) {
+        return EXIT_BOOTSTRAP;
+    }
+#endif
     struct watcher watcher = {
+#if defined(__APPLE__)
+        .doubao_shared_service = doubao_shared_service,
+#endif
         .stdin_end_grace_ms = stdin_end_grace_ms,
         .sigterm_grace_ms = sigterm_grace_ms,
         .session = strcmp(argv[4], "session") == 0,

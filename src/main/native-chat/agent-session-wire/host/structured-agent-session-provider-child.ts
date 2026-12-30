@@ -81,6 +81,14 @@ export function heldProviderChildReader(
     )
 }
 
+export function providerChildExited(
+  session: Pick<ChildBearer, 'lastEndedChild'> | undefined,
+  fence: number
+): boolean {
+  const end = session?.lastEndedChild
+  return end?.fence === fence && end.rootGone === true
+}
+
 /** Requested close retains its Stop boundary; spontaneous exit uses the current cursor. */
 export function endProviderChild(
   session: ChildBearer,

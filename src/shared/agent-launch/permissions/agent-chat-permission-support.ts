@@ -34,6 +34,7 @@ const EDIT_ACCEPTING_CHAT_PERMISSION_MODES: AgentChatPermissionModeSupport = {
 export const NATIVE_CHAT_AGENTS = [
   'claude',
   'codex',
+  'trae',
   'grok',
   'opencode',
   'opencode2',
@@ -56,6 +57,7 @@ export const NATIVE_CHAT_AGENTS = [
   'devin',
   'codebuddy',
   'dsh',
+  'doubao',
   'qoder-cn'
 ] as const
 
@@ -67,6 +69,7 @@ const AGENT_CHAT_PERMISSION_MODES_BY_AGENT: Record<
 > = {
   claude: CLAUDE_CHAT_PERMISSION_MODES,
   codex: CODEX_CHAT_PERMISSION_MODES,
+  trae: CODEX_CHAT_PERMISSION_MODES,
   grok: ACP_CHAT_PERMISSION_MODES,
   opencode: ACP_CHAT_PERMISSION_MODES,
   opencode2: ACP_CHAT_PERMISSION_MODES,
@@ -96,6 +99,7 @@ const AGENT_CHAT_PERMISSION_MODES_BY_AGENT: Record<
   // CodeBuddy's own modes, as Claude Code's: Accept Edits, and Auto has a model review each action.
   codebuddy: CLAUDE_CHAT_PERMISSION_MODES,
   dsh: ACP_CHAT_PERMISSION_MODES,
+  doubao: ASK_WHEN_NEEDED_CHAT_PERMISSION_MODES,
   'qoder-cn': ACP_CHAT_PERMISSION_MODES
 }
 

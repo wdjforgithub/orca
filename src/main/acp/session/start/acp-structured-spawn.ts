@@ -96,9 +96,9 @@ export async function spawnAcpStructuredConnection(input: {
           : await acpLaunchConnect(deps, launch, closedBeforeSpawn)
       const { command, args } = launch
       // A spec using sharedToolProcess solely for Orca's shared server needs disk tokens only when
-      // a shared server pool is active; dedicated single-process launches keep their sealed env.
+      // a shared server pool is active; Doubao always shares its external `--type=service` daemon.
       const toolLaunch =
-        spec.sharedServer && !input.sharedServers
+        spec.sharedServer && !input.sharedServers && spec.agent !== 'doubao'
           ? { ...launch, spec: { ...spec, sharedToolProcess: undefined } }
           : launch
       const processLaunch = {

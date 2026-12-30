@@ -1266,6 +1266,7 @@
       "reached": "{{agent}}이(가) 사용 한도에 도달했습니다.",
       "reachedNamed": "{{agent}}이(가) {{window}} 한도에 도달했습니다.",
       "theAgent": "에이전트",
+      "doubaoSharedServiceUnavailable": "Doubao could not connect to its shared CLI service. When other Doubao CLI sessions finish, close them on that host and retry.",
       "windowCredits": "추가 사용량",
       "windowSession": "세션",
       "windowWeekly": "주간",

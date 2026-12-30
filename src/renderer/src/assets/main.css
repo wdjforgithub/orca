@@ -357,6 +357,7 @@
   --chat-composer-border-mix: 11%;
   --chat-selection-mix: 30%;
   --chat-content-max-width: 46rem;
+  --markdown-font-family: 'Microsoft YaHei Mono';
   /* Why: unitless so each markdown surface multiplies it by its own font size; zoom keeps characters per line. */
   --markdown-reading-measure-em: 60;
   --card: #fff;

@@ -33,9 +33,10 @@ export const INHERITED_ORCA_IDENTITY_ENV_KEYS = [
   ORCA_AGENT_SESSION_TOOL_TOKEN_ENV,
   ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV,
   ORCA_ACP_DIRECT_MCP_AGENT_ENV,
-  // Shared Antigravity server exports these to child shells; strip so nested providers cannot inherit them.
+  // Shared Antigravity and Doubao servers export these to child shells; strip so nested providers cannot inherit them.
   'ANTIGRAVITY_CONVERSATION_ID',
   'ANTIGRAVITY_APP_DATA_DIR',
+  'MCP_VM_CONVERSATION_ID',
   // A pane's workspace scope (terminal-workspace-scope.ts).
   'ORCA_WORKSPACE_ID',
   'ORCA_PROJECT_GROUP_ID',

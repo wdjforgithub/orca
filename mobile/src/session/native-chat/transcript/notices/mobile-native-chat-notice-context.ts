@@ -1,3 +1,4 @@
+import type { NativeChatAgentHistory } from '../../../../../../src/shared/native-chat/transcript/native-chat-agent-history'
 import type { AgentCliUpdateAgent } from '../../../../../../src/shared/agent-launch/installation/agent-cli-update'
 import type { ChatAccountSignIn } from '../../../../accounts/sign-in/use-chat-account-sign-in'
 import { createContext } from 'react'
@@ -8,6 +9,7 @@ import type { MobileNativeChatUsageLimit } from '../../status/use-mobile-native-
 export type MobileNativeChatNoticeView = {
   hostName: string | null
   agentName?: string
+  agentHistory?: NativeChatAgentHistory
   continuation?: Pick<
     MobileStructuredInterruptedContinue,
     'continueAvailable' | 'offeredTurnItemId' | 'continueNow'

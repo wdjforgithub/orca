@@ -33,6 +33,10 @@ export function sessionAliasKey(session: AiVaultSession): string | null {
     // Collapse duplicate copies of one session across KIRO_HOME and ~/.kiro on the same host/distro.
     return `kiro\0${session.executionHostId}\0${sessionFileExecutionNamespace(session.filePath)}\0${session.sessionId}`
   }
+  // Paginated Trae history spans several rollout files that share one conversation id.
+  if (session.agent === 'trae') {
+    return `trae\0${session.executionHostId}\0${session.sessionId}`
+  }
   if (session.agent !== 'devin') {
     const codexKey = codexSessionAliasKey(session)
     return codexKey ? `codex\0${codexKey}` : null
@@ -68,6 +72,13 @@ function sessionAliasBeats(candidate: AiVaultSession, best: AiVaultSession): boo
       return candidate.messageCount > best.messageCount
     }
     return candidate.filePath < best.filePath
+  }
+  if (candidate.agent === 'trae') {
+    const candidateTime = sessionSortTime(candidate)
+    const bestTime = sessionSortTime(best)
+    return candidateTime !== bestTime
+      ? candidateTime > bestTime
+      : candidate.filePath < best.filePath
   }
   if (candidate.agent !== 'devin') {
     return codexSessionAliasBeats(candidate, best)

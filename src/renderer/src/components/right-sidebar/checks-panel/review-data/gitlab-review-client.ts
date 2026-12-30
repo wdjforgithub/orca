@@ -6,11 +6,12 @@ import type {
 } from '../../../../../../shared/gitlab/gitlab-types'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import type { HostedReviewInfo as ChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import { isCodebaseUrl } from '../../../../../../shared/codebase/codebase-remote'
 
 export function isGitLabChecksPanelReview(
   review: ChecksPanelReview | null
 ): review is ChecksPanelReview & { provider: 'gitlab' } {
-  return review?.provider === 'gitlab'
+  return review?.provider === 'gitlab' && !isCodebaseUrl(review.url)
 }
 
 export function gitLabMRCommentsToPRComments(

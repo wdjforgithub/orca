@@ -1,4 +1,5 @@
 import {
+  providerChildExited,
   sameProviderChild,
   heldProviderChildReader
 } from './structured-agent-session-provider-child'
@@ -75,21 +76,20 @@ export class StructuredAgentSessionHostRuntimeState {
         this.acquireAborts.abort(sessionId, new StructuredAgentSessionStartupContractError(agent))
       }
     })
-    this.leaseRenewer = new StructuredAgentSessionLeaseRenewer({
+    const probe = (record: AgentSessionRecord) => this.probeRecord(record)
+    const leaseReads = {
       store: deps.store,
-      probe: (record) => this.probeRecord(record),
-      ...(deps.probeOwners ? { probeMany: deps.probeOwners } : {}),
+      probe,
+      probeMany: deps.probeOwners,
+      now: deps.now ?? Date.now
+    }
+    this.leaseRenewer = new StructuredAgentSessionLeaseRenewer({
+      ...leaseReads,
       holdsLiveChild: heldProviderChildReader(sessions, deps.adapter),
-      now: () => deps.now?.() ?? Date.now(),
-      // Ownership errors remain transient/visible; only sink I/O failure may force provider shutdown.
+      childExited: (id, fence) => providerChildExited(sessions.get(id), fence),
       logger: deps.logger
     })
-    this.reconcileLeases = createRestartReconciler({
-      store: deps.store,
-      probe: (record) => this.probeRecord(record),
-      ...(deps.probeOwners ? { probeMany: deps.probeOwners } : {}),
-      now: () => this.deps.now?.() ?? Date.now()
-    })
+    this.reconcileLeases = createRestartReconciler(leaseReads)
   }
 
   hasDeliveryWork(sessionId: string): boolean {

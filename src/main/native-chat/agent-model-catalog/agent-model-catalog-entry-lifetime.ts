@@ -38,7 +38,8 @@ export function agentModelCatalogEntryIsStale(
     due ||
     !entry.discovered ||
     now >= (entry.seen?.relistAfter ?? Infinity) ||
-    agentModelListingExpired(entry, now)
+    agentModelListingExpired(entry, now) ||
+    (entry.agent === 'trae' && Boolean(entry.discovered) && now - entry.discovered.at >= 30_000)
   )
 }
 

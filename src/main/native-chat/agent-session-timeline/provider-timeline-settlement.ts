@@ -33,6 +33,7 @@ export type ProviderTimelineTurnEnd =
       outcome?: AgentJournalTurnLifecycle['outcome']
       steered?: true
       durationMs?: number
+      providerTurnId?: string
     }
   | { state: 'unverifiable' }
 
@@ -45,7 +46,8 @@ export function endedProviderTimelineTurn(
   const opened = {
     ...(userItemId !== undefined ? { userItemId } : {}),
     ...(startedAt !== undefined ? { startedAt } : {}),
-    ...(requestedAt !== undefined ? { requestedAt } : {})
+    ...(requestedAt !== undefined ? { requestedAt } : {}),
+    ...(running.providerTurnId !== undefined ? { providerTurnId: running.providerTurnId } : {})
   }
   if (end.state === 'unverifiable') {
     return { turnId, state: 'unverifiable', ...opened }
@@ -57,7 +59,8 @@ export function endedProviderTimelineTurn(
     ...(end.steered ? { steered: true as const } : {}),
     ...opened,
     ...(end.completedAt !== undefined ? { completedAt: end.completedAt } : {}),
-    ...(end.durationMs !== undefined ? { durationMs: end.durationMs } : {})
+    ...(end.durationMs !== undefined ? { durationMs: end.durationMs } : {}),
+    ...(end.providerTurnId !== undefined ? { providerTurnId: end.providerTurnId } : {})
   }
 }
 

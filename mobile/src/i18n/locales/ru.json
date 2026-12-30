@@ -991,6 +991,7 @@
       "reached": "{{agent}} достиг лимита использования.",
       "reachedNamed": "{{agent}} достиг лимита: {{window}}.",
       "theAgent": "Агент",
+      "doubaoSharedServiceUnavailable": "Doubao could not connect to its shared CLI service. When other Doubao CLI sessions finish, close them on that host and retry.",
       "windowCredits": "дополнительное использование",
       "windowSession": "на сессию",
       "windowWeekly": "на неделю",

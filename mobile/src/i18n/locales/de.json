@@ -926,6 +926,7 @@
       "reached": "{{agent}} hat das Nutzungslimit erreicht.",
       "reachedNamed": "{{agent}} hat das Limit erreicht ({{window}}).",
       "theAgent": "Der Agent",
+      "doubaoSharedServiceUnavailable": "Doubao could not connect to its shared CLI service. When other Doubao CLI sessions finish, close them on that host and retry.",
       "windowCredits": "Zusätzliche Nutzung",
       "windowSession": "Sitzung",
       "windowWeekly": "Wöchentliche Nutzung",

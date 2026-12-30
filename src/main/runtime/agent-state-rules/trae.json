@@ -1,0 +1,15 @@
+{
+  "id": "trae",
+  "engineVersion": 1,
+  "profile": { "hooks": "turn-end" },
+  "anchors": [],
+  "rules": [
+    {
+      "id": "idle_title",
+      "why": "Trae can title its pane with its own name at rest; without a screen rule, a quiet idle title is the only fallback when hooks are unavailable.",
+      "priority": 100,
+      "when": { "region": "title", "status": "idle" },
+      "answer": { "state": "idle", "strength": "weak", "requiresQuiet": true }
+    }
+  ]
+}

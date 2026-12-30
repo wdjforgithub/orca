@@ -1,3 +1,4 @@
+import type { NativeChatAgentHistory } from '../../../../../../shared/native-chat/transcript/native-chat-agent-history'
 import { NativeChatVisualOwnerContext } from '../../media/visuals/native-chat-visual-owner'
 import {
   nativeChatMarkdownImageSources,
@@ -45,11 +46,13 @@ export function useNativeChatTranscriptSlots({
   line,
   structureMessages,
   agentName,
+  agentHistory,
   ...input
 }: Omit<NativeChatTranscriptSlotsInput, 'liveReasoningId' | 'workers' | 'usageLimitNoticeDraws'> & {
   /** `messages` as of their last change other than a streaming reply's text, row for row. */
   structureMessages?: readonly NativeChatMessage[]
   agentName?: string
+  agentHistory?: NativeChatAgentHistory
   line: {
     /** The row drawn under the transcript, if any. */
     tailRow: 'awaiting-input' | 'activity' | null
@@ -98,10 +101,10 @@ export function useNativeChatTranscriptSlots({
         : nativeChatUsageLimitNoticeDraws(
             transcriptUsageLimitTurn,
             authDetection
-              ? (block) =>
+              ? (block, id) =>
                   antigravityNoticeOffersAuthRecovery(
                     { detection: authDetection, keyAndAdc: authKeyAndAdc },
-                    agentName,
+                    agentHistory?.rowAgent(id) ?? agentName,
                     block,
                     hasStopView
                       ? {
@@ -126,6 +129,7 @@ export function useNativeChatTranscriptSlots({
       transcriptUsageLimitTurn,
       authDetection,
       authKeyAndAdc,
+      agentHistory,
       agentName,
       hasStopView,
       usageLimitCutTurnId,

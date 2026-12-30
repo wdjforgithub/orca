@@ -50,6 +50,7 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
     // App-server has no slash parser; the model owns goal tools and receives /goal objectives as prose.
     textDrivenCommands: ['goal']
   },
+  trae: { skillPrefix: '/', skillSourceOwner: 'trae' },
   // Claude Code loads `.claude` skill folders and plugins only; OpenClaude also reads ~/.agents/skills.
   claude: {
     skillPrefix: '/',
@@ -162,6 +163,8 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
     keepsScannedSkills: true,
     expandsSlashCommandsFromText: true
   },
+  // Doubao ACP exposes its own session commands; Orca does not scan separate skill folders for it.
+  doubao: null,
   // Orca knows no Qoder CN skill folders yet; live sessions report their own commands.
   'qoder-cn': null
 }

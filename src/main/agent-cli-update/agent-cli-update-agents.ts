@@ -171,6 +171,11 @@ const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDe
     latest: () => npm('@opencode/cli'),
     plan: selfUpdate('upgrade')
   },
+  doubao: {
+    updatesOutsideLauncher: true,
+    latest: () => npm('@bytedance/doubao-cli'),
+    plan: selfUpdate('update')
+  },
   omp: { latest: () => npm('@oh-my-pi/pi-coding-agent'), plan: selfUpdate('update') },
   // An npm install's loader runs the newest copy in Copilot's package cache.
   copilot: {

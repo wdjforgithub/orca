@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { createStructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import type { ProviderTimelineEvent } from '../../native-chat/agent-session-timeline/provider-timeline-event'
 import { ANTIGRAVITY_ACP_DIALECT } from '../acp-dialects/antigravity-dialect'
+import { DOUBAO_LAUNCH_SPEC } from '../../doubao/doubao-acp-launch-spec'
 import { OMP_ACP_DIALECT, OMP_SESSION_STEERING } from '../acp-dialects/omp-dialect'
 import { AcpStructuredLane } from '../journal/acp-structured-lane'
 import { ACP_PROMPT_REQUIRED_GRACE_MS } from './acp-pending-steers'
@@ -95,55 +96,63 @@ const antigravityLane = (onInputAccepted = (_id: string) => {}, onAgentTurnEnded
     onFailed: expect.unreachable
   })
 
-it('keeps held steers off a recycling child even on a late reply and withdraws them as notDelivered', async () => {
-  vi.useFakeTimers()
-  const lane = antigravityLane((id) => turns.accept(id))
-  const first = Promise.withResolvers<{ stopReason: 'end_turn' }>()
-  const prompt = vi.fn(() => first.promise)
-  const settle = vi.fn()
-  const onCancelTimeout = vi.fn()
-  const turns = new AcpStructuredTurns({
-    connection: {
-      prompt,
-      cancel: () => Promise.reject(new Error('broken pipe')),
-      requestExtension: async () => ({})
-    },
-    lane,
-    withdrawRequests: () => {},
-    withdrawPromptRequests: () => {},
-    agentName: 'Antigravity',
-    now: () => 10,
-    settle,
-    sessionLost: () => expect.unreachable(),
-    cancelGraceMs: 4_000,
-    onCancelTimeout
-  })
-  try {
-    turns.dispatch({ clientMessageId: 'turn-1', requestedAt: 1, prompt: [] }, 'cancel')
-    turns.dispatch({ clientMessageId: 'steer-1', requestedAt: 2, prompt: [] }, 'cancel')
-    await vi.advanceTimersByTimeAsync(3_999)
-    expect(onCancelTimeout).not.toHaveBeenCalled()
-    await vi.advanceTimersByTimeAsync(1)
-    expect(onCancelTimeout).toHaveBeenCalledTimes(1)
-    // A late reply during recycle must not dispatch held steers onto the dying child.
-    first.resolve({ stopReason: 'end_turn' })
-    await Promise.resolve()
-    expect(prompt).toHaveBeenCalledTimes(1)
-    expect(settle).not.toHaveBeenCalledWith(expect.objectContaining({ clientMessageId: 'steer-1' }))
-    turns.end('closed after cancel timeout')
-    expect(settle).toHaveBeenCalledWith(
-      expect.objectContaining({
-        clientMessageId: 'steer-1',
-        state: 'rejected',
-        rejection: expect.objectContaining({ kind: 'notDelivered', neverReachedAgent: true })
-      })
-    )
-  } finally {
-    vi.useRealTimers()
-    first.resolve({ stopReason: 'end_turn' })
-    lane.dispose()
+it.each([
+  [undefined, 4_000],
+  [DOUBAO_LAUNCH_SPEC.dialect, 8_000]
+] as const)(
+  'keeps held steers off a recycling child past its provider deadline',
+  async (dialect, graceMs) => {
+    vi.useFakeTimers()
+    const lane = antigravityLane((id) => turns.accept(id))
+    const first = Promise.withResolvers<{ stopReason: 'end_turn' }>()
+    const prompt = vi.fn(() => first.promise)
+    const settle = vi.fn()
+    const onCancelTimeout = vi.fn()
+    const turns = new AcpStructuredTurns({
+      connection: {
+        prompt,
+        cancel: () => Promise.reject(new Error('broken pipe')),
+        requestExtension: async () => ({})
+      },
+      lane,
+      withdrawRequests: () => {},
+      withdrawPromptRequests: () => {},
+      agentName: 'Antigravity',
+      now: () => 10,
+      settle,
+      sessionLost: () => expect.unreachable(),
+      dialect,
+      onCancelTimeout
+    })
+    try {
+      turns.dispatch({ clientMessageId: 'turn-1', requestedAt: 1, prompt: [] }, 'cancel')
+      turns.dispatch({ clientMessageId: 'steer-1', requestedAt: 2, prompt: [] }, 'cancel')
+      await vi.advanceTimersByTimeAsync(graceMs - 1)
+      expect(onCancelTimeout).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(onCancelTimeout).toHaveBeenCalledTimes(1)
+      // A late reply during recycle must not dispatch held steers onto the dying child.
+      first.resolve({ stopReason: 'end_turn' })
+      await Promise.resolve()
+      expect(prompt).toHaveBeenCalledTimes(1)
+      expect(settle).not.toHaveBeenCalledWith(
+        expect.objectContaining({ clientMessageId: 'steer-1' })
+      )
+      turns.end('closed after cancel timeout')
+      expect(settle).toHaveBeenCalledWith(
+        expect.objectContaining({
+          clientMessageId: 'steer-1',
+          state: 'rejected',
+          rejection: expect.objectContaining({ kind: 'notDelivered', neverReachedAgent: true })
+        })
+      )
+    } finally {
+      vi.useRealTimers()
+      first.resolve({ stopReason: 'end_turn' })
+      lane.dispose()
+    }
   }
-})
+)
 
 it('does not reset an unprompted agent turn quiet timer on usage_update or empty metadata frames', async () => {
   vi.useFakeTimers()

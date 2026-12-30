@@ -261,4 +261,115 @@ describe('adoptSessionToolCaller', () => {
       await rm(appDataDir, { recursive: true, force: true })
     }
   })
+
+  it('isolates concurrent Doubao sessions via MCP_VM_CONVERSATION_ID and fails closed under ORCA_SHARED_TOOL_PROCESS_PROVIDER=doubao', async () => {
+    const doubaoHome = await mkdtemp(join(tmpdir(), 'orca-doubao-caller-'))
+    const loginDir = join(doubaoHome, 'doubao-cli-pc-login', '2873437958443012')
+    const sessionsDir = join(doubaoHome, 'orca-sessions')
+    try {
+      await mkdir(loginDir, { recursive: true })
+      await mkdir(sessionsDir, { recursive: true })
+      await writeFile(
+        join(loginDir, 'db_storage.json'),
+        JSON.stringify({
+          values: {
+            'acp:conversation:38459317873874178': JSON.stringify('uuid-coordinator'),
+            'acp:conversation:38459257275636482': JSON.stringify('uuid-worker-1'),
+            'acp:conversation:38459999999999999': JSON.stringify('uuid-bot-closed')
+          }
+        })
+      )
+      await writeFile(
+        join(sessionsDir, 'uuid-coordinator.json'),
+        JSON.stringify({
+          ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-coord',
+          ORCA_USER_DATA_PATH: '/orca-a'
+        })
+      )
+      await writeFile(
+        join(sessionsDir, 'uuid-worker-1.json'),
+        JSON.stringify({
+          ORCA_AGENT_SESSION_TOOL_TOKEN: 'tok-worker-1',
+          ORCA_USER_DATA_PATH: '/orca-a'
+        })
+      )
+      await writeFile(join(sessionsDir, 'uuid-bot-closed.json'), JSON.stringify({ orcaBot: '1' }))
+
+      const trade = async (token: string) =>
+        token === 'tok-worker-1'
+          ? {
+              env: {
+                ORCA_AGENT_SESSION_ID: 'session-worker-1',
+                ORCA_TERMINAL_HANDLE: 'structworker_worker-1'
+              }
+            }
+          : token === 'tok-coord'
+            ? { env: { ORCA_AGENT_SESSION_ID: 'session-coord' } }
+            : { env: null }
+
+      // Worker running inside a shared `doubao --type=service` daemon resolves its own worker handle,
+      // overwriting any stale identity inherited from the coordinator that started the daemon.
+      const workerEnv: NodeJS.ProcessEnv = {
+        ORCA_SHARED_TOOL_PROCESS_PROVIDER: 'doubao',
+        DOUBAO_HOME: doubaoHome,
+        MCP_VM_CONVERSATION_ID: '38459257275636482',
+        ORCA_AGENT_SESSION_ID: 'session-coord'
+      }
+      await adoptSessionToolCaller(workerEnv, trade)
+      expect(workerEnv.ORCA_AGENT_SESSION_ID).toBe('session-worker-1')
+      expect(workerEnv.ORCA_TERMINAL_HANDLE).toBe('structworker_worker-1')
+      expect(workerEnv.ORCA_USER_DATA_PATH).toBe('/orca-a')
+
+      // Even if `doubao --type=service` started outside Orca (no ORCA_SHARED_TOOL_PROCESS_PROVIDER),
+      // an Orca-published session still resolves its identity, while standalone sessions pass through.
+      const preStartedDaemonEnv: NodeJS.ProcessEnv = {
+        DOUBAO_HOME: doubaoHome,
+        MCP_VM_CONVERSATION_ID: '38459257275636482'
+      }
+      await adoptSessionToolCaller(preStartedDaemonEnv, trade)
+      expect(preStartedDaemonEnv.ORCA_TERMINAL_HANDLE).toBe('structworker_worker-1')
+
+      const standaloneEnv: NodeJS.ProcessEnv = {
+        DOUBAO_HOME: doubaoHome,
+        MCP_VM_CONVERSATION_ID: '38450000000000001'
+      }
+      await adoptSessionToolCaller(standaloneEnv, async () => {
+        throw new Error('standalone Doubao session must not trade a token')
+      })
+      expect(standaloneEnv.ORCA_AGENT_SESSION_ID).toBeUndefined()
+
+      // Under ORCA_SHARED_TOOL_PROCESS_PROVIDER=doubao: missing id, unmapped conv, and closed bot fail closed.
+      const noTrade = async () => {
+        throw new Error('trade must not run when session lookup fails')
+      }
+      await expect(
+        adoptSessionToolCaller(
+          { ORCA_SHARED_TOOL_PROCESS_PROVIDER: 'doubao', DOUBAO_HOME: doubaoHome },
+          noTrade
+        )
+      ).rejects.toThrow(/missing session id/)
+      await expect(
+        adoptSessionToolCaller(
+          {
+            ORCA_SHARED_TOOL_PROCESS_PROVIDER: 'doubao',
+            DOUBAO_HOME: doubaoHome,
+            MCP_VM_CONVERSATION_ID: '38450000000000001'
+          },
+          noTrade
+        )
+      ).rejects.toThrow(/ran nothing/)
+      await expect(
+        adoptSessionToolCaller(
+          {
+            ORCA_SHARED_TOOL_PROCESS_PROVIDER: 'doubao',
+            DOUBAO_HOME: doubaoHome,
+            MCP_VM_CONVERSATION_ID: '38459999999999999'
+          },
+          noTrade
+        )
+      ).rejects.toThrow(/ran nothing/)
+    } finally {
+      await rm(doubaoHome, { recursive: true, force: true })
+    }
+  })
 })

@@ -10,6 +10,7 @@ import {
   ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV
 } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type { ProviderProcessExit } from '../../provider-process/managed-provider-process'
+import { createProviderSpawnSpec } from '../../provider-process/provider-process-supervisor'
 import type { ProviderProcessLaunch } from '../../provider-process/provider-process-launch'
 import { ACP_PROTOCOL_VERSION } from '../generated/acp-protocol.generated'
 import { deliverAntigravityInstructions } from '../launch/acp-instructions'
@@ -365,6 +366,31 @@ describe('AcpSharedServerPool', () => {
     })
     expect(l1.exited).toBe(true)
     expect(l2.exited).toBe(true)
+  })
+
+  it('isolates Doubao shared launch from an inherited process tree without changing its caller routing', async () => {
+    const launch = await acpSharedServerSpec({
+      launch: {
+        command: 'doubao',
+        args: ['acp', 'serve'],
+        env: { ORCA_PROVIDER_TREE: 'outer-chat' }
+      },
+      sharedToolProvider: 'doubao'
+    })
+    const inherited = { ORCA_PROVIDER_TREE: 'outer-chat', ORCA_PROVIDER_EXEC_SHARED_DOUBAO: '1' }
+    const options = { ownerExecutable: '/test/orca-provider-exec' }
+    const mac = createProviderSpawnSpec(launch.launch, inherited, 'darwin', options)
+    const linux = createProviderSpawnSpec(launch.launch, inherited, 'linux', options)
+    expect(mac.env).toMatchObject({
+      ORCA_PROVIDER_EXEC_SHARED_DOUBAO: '1',
+      ORCA_SHARED_TOOL_PROCESS_PROVIDER: 'doubao'
+    })
+    expect(mac.env.ORCA_PROVIDER_TREE).toBeUndefined()
+    expect(linux.env.ORCA_PROVIDER_EXEC_SHARED_DOUBAO).toBeUndefined()
+    expect(
+      createProviderSpawnSpec({ command: 'agy', args: ['acp'] }, inherited, 'darwin', options).env
+        .ORCA_PROVIDER_EXEC_SHARED_DOUBAO
+    ).toBeUndefined()
   })
 
   it('keeps server keys stable across --gemini-dir mtime updates, stripped permission flags, and NO_PROXY variance', async () => {

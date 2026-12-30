@@ -15,6 +15,7 @@ import {
 } from '../../../shared/worktree/base-refs/base-ref'
 import type { Worktree } from '../../../shared/worktree/types'
 import type { WorkspaceCleanupMergeEvidence } from '../../../shared/workspace-cleanup/workspace-cleanup'
+import { isCodebaseUrl } from '../../../shared/codebase/codebase-remote'
 import {
   WORKSPACE_CLEANUP_GIT_READ_TIMEOUT_MS,
   WorkspaceCleanupScanCancelledError,
@@ -166,11 +167,12 @@ async function readMergeEvidence(
     [review.headSha, review.confirmedContainedHeadOid].some(
       (oid) => oid?.trim().toLowerCase() === head
     )
+  const reviewProvider = isCodebaseUrl(review?.url) ? ('gitlab' as const) : ('github' as const)
   const mergedReview =
     review?.state === 'merged'
       ? {
           number: review.number,
-          provider: 'github' as const,
+          provider: reviewProvider,
           containsHead: reviewContainsHead,
           // aheadOfDefault === 0 already lands via Git ancestry; skip extra branch ref reads on already-merged rows.
           ...(reviewContainsHead && aheadOfDefault > 0 && (await isBranchAtHead())
@@ -182,7 +184,7 @@ async function readMergeEvidence(
     review?.state === 'closed'
       ? {
           number: review.number,
-          provider: 'github' as const
+          provider: reviewProvider
         }
       : undefined
   // Only worth proving when HEAD has not already landed another way.

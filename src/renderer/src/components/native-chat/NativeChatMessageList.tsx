@@ -1,3 +1,4 @@
+/* oxlint-disable max-lines -- merge-only provider history wiring */
 import type { NativeChatMessageListProps } from './native-chat-message-list-props'
 import { nativeChatTranscriptOuterClass } from './appearance/native-chat-appearance-style'
 import { NativeChatTranscriptViewport } from './NativeChatTranscriptViewport'
@@ -26,6 +27,7 @@ import {
   NativeChatTranscriptItems,
   NativeChatWaitingTranscriptItems
 } from './viewport/virtualization/NativeChatTranscriptItems'
+import { nativeChatAgentHistory } from '../../../../shared/native-chat/transcript/native-chat-agent-history'
 import { useNativeChatTranscriptRowContext } from './conversation/slots/use-native-chat-transcript-row-context'
 import { splitNativeChatSlotsWaitingBehindLiveTurn } from './conversation/slots/native-chat-transcript-slot-selection'
 import { useNativeChatTranscriptSlots } from './conversation/slots/use-native-chat-transcript-slots'
@@ -169,6 +171,7 @@ export function NativeChatMessageList({
     typography,
     agentName: session.agent,
     messages: rows,
+    agentHistory: nativeChatAgentHistory(journalItems),
     structureMessages,
     unresolvedRowIds: turnRows.unresolvedRowIds,
     turnKeys,
@@ -310,6 +313,7 @@ export function NativeChatMessageList({
 
   const rowContext = useNativeChatTranscriptRowContext({
     session,
+    agentHistory: nativeChatAgentHistory(journalItems),
     turnBot,
     hostWork,
     structuredAttachments,

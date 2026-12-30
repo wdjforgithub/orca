@@ -35,7 +35,8 @@ const PER_CHAT_ENV_KEYS: readonly string[] = [
   ...CALLER_IDENTITY_ENV,
   ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
   NATIVE_CHAT_SCRATCH_DIR_ENV,
-  LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
+  LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
+  'ORCA_PROVIDER_TREE'
 ]
 
 export type AcpSharedServerSpec = {
@@ -159,7 +160,8 @@ export async function acpSharedServerSpec(input: {
       args,
       cwd,
       env,
-      envToDelete
+      envToDelete,
+      ...(input.sharedToolProvider === 'doubao' ? { sharedDoubaoService: true as const } : {})
     }
   }
 }

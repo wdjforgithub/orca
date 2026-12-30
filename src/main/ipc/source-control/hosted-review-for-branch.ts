@@ -9,6 +9,7 @@ import {
 } from '../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { readTaskFolderReview } from '../../source-control/task-folder-review'
 import { readHostedReviewForBranch } from '../../source-control/hosted-review'
+import { recordCodebaseHostedReviewToPRCache } from '../../codebase/codebase-cleanup-backfill'
 import {
   getRepoExecutionHostId,
   getRepoSshConnectionId
@@ -110,6 +111,13 @@ export function registerHostedReviewForBranchHandler(
       { wake: args.wakeWslDistro === true, wslDistro: localGitOptions.wslDistro }
     )
     const review = read.review
+    recordCodebaseHostedReviewToPRCache({
+      store,
+      repo,
+      branch: args.branch,
+      review,
+      currentHeadOid: args.currentHeadOid ?? null
+    })
     if (review?.provider === 'github' && !stats.hasCountedPR(review.url)) {
       stats.record({
         type: 'pr_created',

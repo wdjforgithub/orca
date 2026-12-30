@@ -261,6 +261,16 @@ export function normalizeProviderEvent(input: {
     }
     case 'kiro':
       payload = normalizeKiroEvent(state, eventName, promptText, paneKey, hookPayload)
+      break
+    case 'trae':
+      payload = normalizeCompatibleLifecycleEvent(
+        'trae',
+        state,
+        eventName,
+        promptText,
+        paneKey,
+        hookPayload
+      )
   }
   const replyCandidate = state.eventReplyCandidate
   state.eventReplyCandidate = undefined

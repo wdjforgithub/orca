@@ -101,7 +101,9 @@ export async function reopenAcpSession<Opened>(input: {
         over: connection.closed || connection.exited || input.abandoned(),
         now: input.now(),
         warn: input.warn,
-        ...(input.catchUpOnRestoreFailure ? { catchUp: true } : {})
+        catchUp:
+          input.catchUpOnRestoreFailure ||
+          (error instanceof AcpAgentError && dialect.replacesPoisonedSession?.(error, true))
       })
     }
   }
@@ -269,10 +271,8 @@ export async function resolveAcpLaunchResume(input: {
 }
 
 export function acpIsRestoreFailedReason(reason: string | undefined): boolean {
-  return (
-    reason === 'restore-failed' ||
-    reason === 'restore-failed-catch-up' ||
-    reason === 'mcp-servers-changed'
+  return ['restore-failed', 'restore-failed-catch-up', 'mcp-servers-changed'].some(
+    (known) => reason === known
   )
 }
 

@@ -15,6 +15,7 @@ export type DraftPasteMarkerSignal =
   | 'dsh-composer-prompt'
   | 'claude-composer-prompt'
   | 'zcode-composer-prompt'
+  | 'doubao-composer-ready'
   | 'antigravity-composer-prompt'
   | 'copilot-composer-prompt'
 
@@ -57,6 +58,7 @@ export type TuiAgentConfig = {
     | 'qoder-cn'
     | 'qwen-code'
     | 'kimi'
+    | 'trae'
   /** Agent-specific signal that the composer is ready for paste, stronger than the default quiet-render window. */
   draftPasteReadySignal?: DraftPasteMarkerSignal
   /** Signal before a paste that Enter follows, for agents that show their composer before it can submit; defaults to `draftPasteReadySignal`. */

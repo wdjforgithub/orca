@@ -211,6 +211,15 @@ function sessionDeleteRemovals(args: {
     ]
   }
 
+  if (agent === 'trae') {
+    const artifacts = `${resolvedPath}.artifacts`
+    // Artifacts sit beside the rollout in its date folder; missing ones are skipped by removal.
+    return [
+      { path: artifacts, kind: 'directory', roots: [matchedRoot] },
+      { path: resolvedPath, kind: 'file', roots: [matchedRoot] }
+    ]
+  }
+
   return [{ path: resolvedPath, kind: 'file', roots }]
 }
 

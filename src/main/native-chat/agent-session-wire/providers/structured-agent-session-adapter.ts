@@ -233,6 +233,7 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
     executionOptions?: AgentSessionExecutionOptions
     command: StructuredAgentSessionCommandRun
   }): Promise<AgentSessionCommandAdmission>
+  recap?: StructuredAgentSessionAdapter['compact']
   /** Rejection proves refusal (goalsDisabled: the agent's config turns goals off); thrown changes have unknown effects. */
   changeThreadGoal?(input: {
     sessionId: string
@@ -331,6 +332,8 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
     sessionId: string
     fence: number
   }): Promise<StructuredAgentSessionLiveOptions>
+  /** A provider-generated title for this chat's conversation, when the agent can name it. */
+  generateConversationName?(input: { record: AgentSessionRecord }): Promise<string | null>
   /** A fresh independent text task; never acquires or writes a turn in the chat. */
   generateText?(input: {
     agent: string

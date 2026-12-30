@@ -1,3 +1,4 @@
+import { nativeChatAgentHistory } from '../../../../../src/shared/native-chat/transcript/native-chat-agent-history'
 import { agentJournalSubmissionKey } from '../../../../../src/shared/agent-session/journal/agent-session-journal-item-key'
 import {
   agentSessionWriteNoticeNeedsHostUpdate,
@@ -33,11 +34,13 @@ export function mobileNativeChatUnsentNotices(
     return NO_NOTICES
   }
   const startFailures = agentSessionVisibleFailureFacts(journal.items)
-  const agentName = agent ? (tuiAgentDisplayName(agent) ?? agent) : undefined
+  const history = nativeChatAgentHistory(journal.items)
   const texts = new Map<string, string>()
   const hostUpdates = new Set<string>()
   for (const submission of rejected) {
     const key = agentJournalSubmissionKey(submission.clientMessageId)
+    const provider = history.submissionAgent(submission) ?? agent
+    const agentName = provider ? (tuiAgentDisplayName(provider) ?? provider) : undefined
     const parts = structuredAgentSessionRecordedRejectionParts(
       submission,
       { agentName },

@@ -2,6 +2,7 @@
 // one home, so the home alone can't tell them apart.
 
 import type { StructuredAgentSessionGoneRun } from '../host/structured-agent-session-conversation-open'
+import type { ReadStructuredAgentConversationHistory } from './structured-agent-session-conversation-history'
 import type { StructuredAgentSessionAdapterPermission } from './structured-agent-session-adapter-permission'
 import type { StructuredAgentSessionAdapterStop } from './structured-agent-session-adapter-stop'
 
@@ -13,6 +14,8 @@ export type StructuredAgentSessionAdapterAccount = {
   launchAuthRetired?(sessionId: string): boolean
   /** Reconciles an at-rest journal with external provider transcript changes on disk (no child). */
   reconcileAtRestHistory?(input: StructuredAgentSessionGoneRun): Promise<void>
+  /** Read a retained provider transcript for adoption into Orca history. */
+  readConversationHistory?: ReadStructuredAgentConversationHistory
   /** Drops what reconciling cached for a closed chat. */
   forgetAtRestHistory?(sessionId: string): void
 }

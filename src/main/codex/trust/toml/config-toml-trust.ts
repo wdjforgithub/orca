@@ -97,7 +97,7 @@ const PUBLISH_ATTEMPTS = 3
  * the bytes it was made from; a save that lands in between is kept and the edit is redone on it.
  * `missing: 'skip'` leaves an absent config absent; `'seed'` edits it as empty.
  */
-function editTomlConfig(
+export function editTomlConfig(
   configPath: string,
   missing: 'skip' | 'seed',
   edit: (existing: string) => string

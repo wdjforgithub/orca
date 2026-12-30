@@ -11,6 +11,7 @@ import {
   type HostPRCacheStore
 } from '../../github/pull-requests/refresh/host-pr-cache-recording'
 import { noteMainRecordedPREntry } from '../../github/pull-requests/refresh/main-recorded-pr-entries'
+import { backfillCodebaseCleanupPRCache } from '../../codebase/codebase-cleanup-backfill'
 
 export type WorkspaceCleanupPRBackfillRuntime = Partial<HostPRBackfillRuntime> & {
   hostPRCache?: HostPRCache | null
@@ -95,17 +96,21 @@ export async function backfillWorkspaceCleanupPRCache(args: {
   }
   if (runtime.hostPRCache) {
     await runtime.hostPRCache.backfill(options)
+    await backfillCodebaseCleanupPRCache({ store, runtime, worktreeId, worktreeIds, signal })
     return
   }
-  if (!isWritablePRCacheStore(store) || !isHostPRBackfillRuntime(runtime)) {
+  if (!isWritablePRCacheStore(store)) {
     return
   }
-  let entry = desktopBackfills.get(store)
-  if (!entry || entry.runtime !== runtime) {
-    entry = { runtime, cache: createWorkspaceCleanupPRBackfill(store, runtime) }
-    desktopBackfills.set(store, entry)
+  if (isHostPRBackfillRuntime(runtime)) {
+    let entry = desktopBackfills.get(store)
+    if (!entry || entry.runtime !== runtime) {
+      entry = { runtime, cache: createWorkspaceCleanupPRBackfill(store, runtime) }
+      desktopBackfills.set(store, entry)
+    }
+    await entry.cache.backfill(options)
   }
-  await entry.cache.backfill(options)
+  await backfillCodebaseCleanupPRCache({ store, runtime, worktreeId, worktreeIds, signal })
 }
 
 /** Timestamp of the last answered backfill read for a PR, even when unchanged state skipped disk write. */

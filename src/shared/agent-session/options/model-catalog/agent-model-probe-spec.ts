@@ -2,8 +2,10 @@ import {
   getCommitMessageAgentSpec,
   type CommitMessageAgentSpec
 } from '../../../source-control/ai/generation/commit-message-agent-spec'
+import { DOUBAO_MODEL_LIST_ARGS, parseDoubaoModelList } from './doubao-model-list-probe'
 import { GROK_MODEL_LIST_ARGS, parseGrokModelList } from './grok-model-list-probe'
 import { OMP_MODEL_LIST_ARGS, parseOmpModelList } from './omp-model-list-probe'
+import { TRAE_MODEL_LIST_ARGS, parseTraeModelList } from './trae-model-list-probe'
 import type { TuiAgent } from '../../../agent-launch/catalog/tui-agent'
 
 /** Exclude generation inputs so discovery-only agents stay outside the commit-message registry. */
@@ -14,6 +16,15 @@ export type AgentModelProbeSpec = Omit<
 
 /** Agents that support model discovery but are not commit-message agents. */
 const MODEL_DISCOVERY_ONLY_SPECS: Partial<Record<TuiAgent, AgentModelProbeSpec>> = {
+  doubao: {
+    id: 'doubao',
+    label: 'Doubao',
+    binary: 'doubao',
+    modelSource: 'dynamic',
+    modelDiscovery: { binary: 'doubao', args: DOUBAO_MODEL_LIST_ARGS, parse: parseDoubaoModelList },
+    models: [],
+    defaultModelId: ''
+  },
   grok: {
     id: 'grok',
     label: 'Grok',
@@ -39,6 +50,19 @@ const MODEL_DISCOVERY_ONLY_SPECS: Partial<Record<TuiAgent, AgentModelProbeSpec>>
       parse: parseOmpModelList
     },
     // No OMP model is universal; use discovered first row when a default is required.
+    models: [],
+    defaultModelId: ''
+  },
+  trae: {
+    id: 'trae',
+    label: 'Trae',
+    binary: 'traecli',
+    modelSource: 'dynamic',
+    modelDiscovery: {
+      binary: 'traecli',
+      args: TRAE_MODEL_LIST_ARGS,
+      parse: parseTraeModelList
+    },
     models: [],
     defaultModelId: ''
   }

@@ -4091,6 +4091,7 @@
       "providerRetryNumberOf": "第 {{attempt}} 次重试，共 {{maxRetries}} 次",
       "providerRetrying": "{{agent}} 遇到临时问题，正在重试",
       "providerRetryingQuoted": "{{agent}} 正在重试：{{detail}}",
+      "doubaoSharedServiceUnavailable": "豆包无法连接其 CLI 共享服务。等待该主机上的其他豆包 CLI 会话完成后，退出这些会话再重试。",
       "providerStartFailed": "{{agent}} 在完成启动前已停止",
       "savedConversationMissing": "{{agent}} 找不到此聊天已保存的对话",
       "claudeBackgroundSessionOwned": "Claude 已在后台会话中运行此对话；要在此继续，请使用 `claude agents` 找到并停止该会话，这会中断其工作。",

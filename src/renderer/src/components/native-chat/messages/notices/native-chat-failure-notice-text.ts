@@ -19,6 +19,7 @@ const REWORDABLE_FAILURE_KINDS: ReadonlySet<AgentSessionFailureFact['kind']> = n
   'pluginInputRequired',
   'modelUnavailable',
   'providerUnavailable',
+  'providerExited',
   'providerSafetyStopped',
   'providerResponseFailed',
   'permissionCheckUnavailable',
@@ -49,13 +50,18 @@ export function nativeChatFailureNoticeText({
 }): string {
   if (failure) {
     // Reword only text fully described by its fact; other host text may carry command advice.
-    if (REWORDABLE_FAILURE_KINDS.has(failure.kind)) {
-      const factWordsName =
-        failure.kind === 'sessionRestoredWithHistory' ? (hostAgentName ?? agentName) : agentName
-      const factSurface = FAILURE_SURFACES.find(
+    const matchingSurface = () =>
+      FAILURE_SURFACES.find(
         (surface) =>
-          text === agentSessionFailureSentence(failure, surface, { agentName: factWordsName })
+          text ===
+            agentSessionFailureSentence(failure, surface, {
+              agentName: hostAgentName ?? agentName
+            }) ||
+          (agentName !== hostAgentName &&
+            text === agentSessionFailureSentence(failure, surface, { agentName }))
       )
+    if (REWORDABLE_FAILURE_KINDS.has(failure.kind)) {
+      const factSurface = matchingSurface()
       if (factSurface) {
         return agentSessionFailureSentence(
           failure,
@@ -67,9 +73,7 @@ export function nativeChatFailureNoticeText({
     }
     // The host can't tell it's a WSL host; name the distro only over its plain not-installed words.
     if (failure.kind === 'cliMissing' && wslDistro) {
-      const wslMissingSurface = FAILURE_SURFACES.find(
-        (surface) => text === agentSessionFailureSentence(failure, surface, { agentName })
-      )
+      const wslMissingSurface = matchingSurface()
       if (wslMissingSurface) {
         return agentSessionFailureSentence(
           failure,
@@ -84,9 +88,7 @@ export function nativeChatFailureNoticeText({
       failure.kind === 'startFailed' &&
       agentCliInstallationFailureWords(failure.refusal, sayAgentSessionFailureEnglish)
     ) {
-      const cliTooOldSurface = FAILURE_SURFACES.find(
-        (surface) => text === agentSessionFailureSentence(failure, surface, { agentName })
-      )
+      const cliTooOldSurface = matchingSurface()
       if (cliTooOldSurface) {
         return agentSessionFailureSentence(
           failure,

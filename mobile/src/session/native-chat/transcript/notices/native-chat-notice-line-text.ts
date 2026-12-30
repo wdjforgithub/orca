@@ -76,6 +76,11 @@ export function noticeLineText(
   }
   const failure = readWholeAgentSessionFailureFact(notice.failure)
   if (failure?.kind === 'usageLimitReached') {
+    if (
+      notice.text !== agentSessionFailureSentence(failure, 'row', { agentName: names.agentName })
+    ) {
+      return notice.text
+    }
     return nativeChatUsageLimitText(failure.usageLimit, names.agentName, t)
   }
   // Only reword text fully described by its fact; other host text stays as written.
@@ -89,6 +94,7 @@ export function noticeLineText(
       'claudeBackgroundSessionOwned',
       'pluginInputRequired',
       'modelUnavailable',
+      'providerExited',
       'providerUnavailable',
       'providerSafetyStopped',
       'providerResponseFailed',

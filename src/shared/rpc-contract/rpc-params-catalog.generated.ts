@@ -187,6 +187,7 @@ import {
   BotRemoteOfferReserve,
   BotRemoteOfferSubmit
 } from './bot-remote-offer-params'
+import { BotChatsClose } from './bots-chats-close-params'
 import {
   ComposioApp,
   ComposioApps,
@@ -1494,6 +1495,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.chatTree': BotChatTreeRead,
   'bots.chats': BotChats,
   'bots.chats.adoptContinuedHome': BotChatAdoptContinuedHome,
+  'bots.chats.close': BotChatsClose,
   'bots.chats.open': BotChatOpen,
   'bots.chats.own': BotChatsOwn,
   'bots.chats.search': BotChatSearch,
@@ -2371,6 +2373,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'plugins.update': PluginUpdateParams,
   'preflight.agentModels': PreflightAgentModels,
   'preflight.check': PreflightCheck,
+  'preflight.checkDoubaoSignIn': null,
   'preflight.detectAgents': PreflightProjectAgentDetection,
   'preflight.detectRemoteAgents': PreflightDetectRemoteAgents,
   'preflight.detectRemoteWindowsTerminalCapabilities':

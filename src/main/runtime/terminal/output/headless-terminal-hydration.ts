@@ -20,6 +20,7 @@ import {
 } from '../../../../shared/agent-status/title/agent-title-status'
 import { shouldModelAnswerHiddenPtyQueries } from './terminal-model-query-authority'
 import { advancePartialEscapeTail } from '../../../../shared/terminal/protocol/escape/terminal-partial-escape-tail'
+import { observeDoubaoResumeBanner } from './doubao-resume-banner'
 
 export abstract class OrcaRuntimeWithMaybeHydrateHeadlessFromRenderer extends OrcaRuntimeWithSerializeMainTerminalBuffer {
   protected abstract getOrCreateHeadlessTerminal(ptyId: string): RuntimeHeadlessTerminal
@@ -308,6 +309,22 @@ export abstract class OrcaRuntimeWithMaybeHydrateHeadlessFromRenderer extends Or
               payloads: [payload],
               lastPayloadCleanOffset: null
             })
+          }
+          const doubaoSessionId = observeDoubaoResumeBanner(
+            state.emulator,
+            chunk,
+            command,
+            pty.launchAgent
+          )
+          if (doubaoSessionId) {
+            for (const target of this.resolveTerminalAgentStatusTargets(ptyId)) {
+              this.onTerminalAgentStatus?.({
+                ptyId,
+                ...target,
+                payload: { state: 'done', prompt: '', agentType: 'doubao' },
+                providerSession: { key: 'session_id', id: doubaoSessionId }
+              })
+            }
           }
         }
       }

@@ -149,18 +149,20 @@ export function useAgentLaunchPickerInventorySource(
     [context, workspaceId, repo?.path, repo?.id, executionHostId, selectedWorkspace]
   )
   // Without a concrete workspace, CLI discovery can only ask this machine, so other hosts keep the seed.
-  // SSH discovery has no route yet, so SSH workspaces keep it too.
-  const discoveryWorktreeId = draftTarget.worktreeId ?? null
-  const ownerRuntime =
-    discoveryWorktreeId || target?.kind === 'local'
-      ? resolveWorktreeModelDiscoveryRuntime(store.getState(), discoveryWorktreeId)
-      : null
   const cliDiscoveryRuntime: RuntimeGitContext | null =
-    !ownerRuntime || ownerRuntime.connectionId
-      ? null
-      : discoveryWorktreeId
-        ? ownerRuntime
-        : { ...ownerRuntime, worktreePath: repo?.path ?? '' }
+    selectedWorkspace && hostId && workspaceId
+      ? resolveWorktreeModelDiscoveryRuntime(state, workspaceId, {
+          hostId,
+          path: selectedWorkspace.path
+        })
+      : target?.kind === 'local'
+        ? { target, prefs: state.settings, worktreeId: null, worktreePath: repo?.path ?? '' }
+        : null
+  const cliConnectionId = cliDiscoveryRuntime?.connectionId
+  const cliEnvironmentId =
+    cliDiscoveryRuntime?.target.kind === 'environment'
+      ? cliDiscoveryRuntime.target.environmentId
+      : null
   const reads = agentPickerModelCatalogReads({
     target,
     worktree: selector,
@@ -182,6 +184,8 @@ export function useAgentLaunchPickerInventorySource(
           worktreeId,
           selector,
           executionHostId,
+          cliConnectionId,
+          cliEnvironmentId,
           model.state === 'settled' ? model.rows : [],
           model.state === 'settled' ? model.detection.detectedIds : [],
           model.state === 'settled' ? model.defaultTuiAgent : undefined,
@@ -200,6 +204,8 @@ export function useAgentLaunchPickerInventorySource(
       worktreeId,
       selector,
       executionHostId,
+      cliConnectionId,
+      cliEnvironmentId,
       model,
       settings,
       registeredAgents,
@@ -219,7 +225,8 @@ export function useAgentLaunchPickerInventorySource(
         ).map((entry) => ({
           ...entry,
           coherentCatalog,
-          ...((!target && !(cliDiscoveryRuntime && agentPickerListsCliModels(entry))) ||
+          ...((!target &&
+            !(cliDiscoveryRuntime && agentPickerListsCliModels(entry, cliConnectionId))) ||
           !entry.surfaces.length ||
           (registeredAgents &&
             !registeredAgents.some(({ agent }) => agent === entry.agent) &&

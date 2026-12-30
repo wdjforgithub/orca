@@ -1,3 +1,5 @@
+import type { NativeChatAgentHistory } from '../../../../../../../shared/native-chat/transcript/native-chat-agent-history'
+import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { agentSessionFailureDetailText } from '../../../../../../../shared/agent-session/failures/agent-session-failure-quoted-detail'
 import {
   readWholeAgentSessionFailureFact,
@@ -70,11 +72,12 @@ export function nativeChatUploadDeliveryNotice(args: {
 export function structuredAgentSessionDeliveryNotices(args: {
   pending: readonly StructuredAgentSessionPendingSend[]
   submissions: readonly AgentJournalSubmission[]
+  agentHistory?: NativeChatAgentHistory
   agentName: string
   startFailures: readonly AgentSessionFailureFact[]
   commandItemIds?: ReadonlySet<string>
 }): ReadonlyMap<string, NativeChatDeliveryNotice> {
-  const { agentName, submissions } = args
+  const { submissions } = args
   const notices = new Map<string, NativeChatDeliveryNotice>()
   // A row under the id is the host's to describe, before the sender settles from it.
   const recorded = new Set(submissions.map((submission) => submission.clientMessageId))
@@ -114,6 +117,9 @@ export function structuredAgentSessionDeliveryNotices(args: {
       )
     } else if (submission.dispatchState === 'rejected' && shown.has(id)) {
       // A failed start's words, unless its row carries them; other sentences quote their own.
+      const provider =
+        submission.targetSelection?.agent ?? args.agentHistory?.submissionAgent(submission)
+      const agentName = provider ? structuredAgentLabel(provider) : args.agentName
       const fact = readWholeAgentSessionFailureFact(submission.rejection)
       const statedByRow = agentSessionFailureStatedByRow(fact, args.startFailures)
       const detail =
