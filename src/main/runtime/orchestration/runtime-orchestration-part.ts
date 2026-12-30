@@ -270,6 +270,7 @@ export class RuntimeOrchestrationPart implements RuntimeOrchestration {
         host.store
           ? resolveLocalProjectRuntimeForWorktreeId(host.store, pty.worktreeId)
           : undefined,
+      workerAgent: (party) => this.deps.mail().orchestrationSenderNames.liveAgentOf(party),
       orchestrationDb: this.openedDb
     })
   }

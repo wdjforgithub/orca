@@ -26,6 +26,7 @@ const NAME_TOKENS: readonly (readonly [string, TerminalAgent])[] = [
   ['aider', 'aider'],
   ['grok', 'grok'],
   ['devin', 'devin'],
+  ['doubao', 'doubao'],
   ['zcode', 'zcode']
 ]
 

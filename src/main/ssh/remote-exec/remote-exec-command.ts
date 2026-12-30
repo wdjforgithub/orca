@@ -25,6 +25,8 @@ const MAX_EXEC_OUTPUT_CHARS = 1024 * 1024
 
 type ExecCommandOptions = SshExecOptions & {
   timeoutMs?: number
+  /** Stop probes that need complete machine-readable output rather than a diagnostic tail. */
+  maxOutputBytes?: number
   // Log stderr separately: zero-exit probes can need diagnostics, but mixing them into stdout could match probe tokens or OpenSSH noise.
   onStderr?: (stderr: string) => void
   /** Streamed into the command's stdin, then EOF. A read error terminates the command. */
@@ -160,7 +162,13 @@ async function execCommandOnce(
   command: string,
   options?: ExecCommandOptions
 ): Promise<string> {
-  const { timeoutMs = EXEC_TIMEOUT_MS, onStderr, stdin, ...execOptions } = options ?? {}
+  const {
+    timeoutMs = EXEC_TIMEOUT_MS,
+    maxOutputBytes,
+    onStderr,
+    stdin,
+    ...execOptions
+  } = options ?? {}
   const signal = options?.signal
   if (signal?.aborted) {
     throw createSshOperationAbortError()
@@ -191,6 +199,7 @@ async function execCommandOnce(
     // SSH packets can end mid-character; decoders carry partial bytes into the next packet.
     const stdoutDecoder = new StringDecoder('utf8')
     const stderrDecoder = new StringDecoder('utf8')
+    let outputBytes = 0
     let settled = false
     let terminationError: SshCommandTerminationError | null = null
     let closeGraceTimer: ReturnType<typeof setTimeout> | null = null
@@ -253,15 +262,32 @@ async function execCommandOnce(
       requestTermination(err)
     }
     const onAbort = (): void => requestTermination(createSshOperationAbortError())
+    const appendOutput = (previous: string, decoder: StringDecoder, data: Buffer): string => {
+      if (maxOutputBytes === undefined) {
+        return appendExecOutputTail(previous, decoder.write(data))
+      }
+      outputBytes += data.byteLength
+      if (outputBytes > maxOutputBytes) {
+        requestTermination(new Error('Remote command output exceeded its size limit.'))
+        return previous
+      }
+      return previous + decoder.write(data)
+    }
     const onStdoutData = (data: Buffer): void => {
-      stdout = appendExecOutputTail(stdout, stdoutDecoder.write(data))
+      stdout = appendOutput(stdout, stdoutDecoder, data)
     }
     const onStderrData = (data: Buffer): void => {
-      stderr = appendExecOutputTail(stderr, stderrDecoder.write(data))
+      stderr = appendOutput(stderr, stderrDecoder, data)
     }
     const onClose = (code: number): void => {
-      stdout = appendExecOutputTail(stdout, stdoutDecoder.end())
-      stderr = appendExecOutputTail(stderr, stderrDecoder.end())
+      stdout =
+        maxOutputBytes === undefined
+          ? appendExecOutputTail(stdout, stdoutDecoder.end())
+          : stdout + stdoutDecoder.end()
+      stderr =
+        maxOutputBytes === undefined
+          ? appendExecOutputTail(stderr, stderrDecoder.end())
+          : stderr + stderrDecoder.end()
       if (
         !terminationError &&
         openedWithSystemSsh &&

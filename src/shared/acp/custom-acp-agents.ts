@@ -167,11 +167,36 @@ export const customAcpAgentsSchema = lazyZodSchema(() =>
     .transform(normalizeCustomAcpAgents)
 )
 
+type CustomPermissionConfig = Pick<CustomAcpAgentConfig, 'permissionModes'> &
+  Partial<Pick<CustomAcpAgentConfig, 'command' | 'args'>>
+
+export function isDoubaoCustomAcp({ command, args }: CustomPermissionConfig): boolean {
+  return (
+    /(?:^|[\\/])doubao(?:\.exe|\.cmd)?$/i.test(command ?? '') &&
+    ((args?.[0] === 'acp' && args[1] === 'serve') || args?.[0] === '--acp')
+  )
+}
+
+export function customAcpPermissionValues(
+  config: CustomPermissionConfig
+): CustomAcpAgentPermissionModes | undefined {
+  return (
+    config.permissionModes ??
+    (isDoubaoCustomAcp(config)
+      ? {
+          ask: 'ask_always',
+          auto: 'ask_risky',
+          'full-access': 'always_allow'
+        }
+      : undefined)
+  )
+}
+
 /** Permission modes offered for a custom ACP agent: declared mode map, or Orca-enforced Ask / Full access. */
 export function customAcpAgentPermissionModes(
-  config: Pick<CustomAcpAgentConfig, 'permissionModes'>
+  config: CustomPermissionConfig
 ): readonly AgentChatPermissionMode[] {
-  const declared = config.permissionModes
+  const declared = customAcpPermissionValues(config)
   if (!declared) {
     return ['ask', 'full-access']
   }

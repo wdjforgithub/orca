@@ -78,7 +78,8 @@ export class InteractiveWaitEvidence {
     paneAgent: TerminalAgent | null = this.host.getPaneAgent(ptyId)
   ): TerminalInteractiveWaitEvidence | Promise<TerminalInteractiveWaitEvidence | undefined> {
     const readScreen =
-      (paneAgent === 'claude' || paneAgent === 'copilot') && this.host.getModel(ptyId) !== undefined
+      (paneAgent === 'claude' || paneAgent === 'copilot' || paneAgent === 'doubao') &&
+      this.host.getModel(ptyId) !== undefined
     const immediate = readScreen ? null : this.build(handle, ptyId, 'not-read')
     if (
       immediate &&

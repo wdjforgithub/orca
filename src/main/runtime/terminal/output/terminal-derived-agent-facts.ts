@@ -1,3 +1,4 @@
+import type { AgentProviderSessionMetadata } from '#shared/agent-session/lifecycle/agent-session-resume'
 import type {
   RuntimeTerminalAgentStatusEvent,
   RuntimeTerminalProgramStatusFacetEvent
@@ -44,7 +45,8 @@ export class TerminalAgentStatusPublisher {
 
   publish(
     ptyId: string,
-    chunk: Pick<ProcessedAgentStatusChunk, 'payloads'> & Partial<ProcessedAgentStatusChunk>,
+    chunk: Pick<ProcessedAgentStatusChunk, 'payloads'> &
+      Partial<ProcessedAgentStatusChunk> & { providerSession?: AgentProviderSessionMetadata },
     provenance?:
       | { origin: 'process'; yieldsToHookSince: number }
       | { renewsProgramStatusLease: true }
@@ -109,6 +111,7 @@ export class TerminalAgentStatusPublisher {
             ...target,
             payload,
             ...provenance,
+            ...(chunk.providerSession ? { providerSession: chunk.providerSession } : {}),
             ...(chunk.programStatusPayloads?.has(payload) ? { fromProgramStatus: true } : {}),
             ...(chunk.programStatusRowRemovals?.has(payload)
               ? { removesProgramStatusRow: true }

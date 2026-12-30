@@ -1,3 +1,4 @@
+import { observeDoubaoResumeBanner } from './doubao-resume-banner'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import { splitFreebuffScreenUpdates } from '#shared/agent-status/output/freebuff-screen-status'
@@ -76,6 +77,18 @@ export class HeadlessTerminalLiveOutput {
             continue
           }
           const command = this.host.getSpawnCommand(ptyId)
+          const doubaoSessionId = observeDoubaoResumeBanner(
+            state.emulator,
+            chunk,
+            command,
+            pty.launchAgent
+          )
+          if (doubaoSessionId) {
+            this.host.publishStatus(ptyId, {
+              payloads: [{ state: 'done', prompt: '', agentType: 'doubao' }],
+              providerSession: { key: 'session_id', id: doubaoSessionId }
+            })
+          }
           const readStatus = () => this.host.readStatusRow(ptyId, pty)
           // Remote hosts report status themselves, but only this runtime can settle its own dispatches.
           if (

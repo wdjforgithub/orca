@@ -46,6 +46,7 @@ import type {
 export type CommitMessageModelDiscoveryLocalOptions = {
   cwd?: string
   wslDistro?: string
+  agentEnv?: Record<string, string>
 }
 
 type DiscoverModelsLocalInput = {
@@ -76,6 +77,9 @@ export async function discoverModelsLocal(
   if (!planned.ok) {
     return { success: false, error: planned.error }
   }
+  const commandEnv = input.options.agentEnv
+    ? { ...input.options.agentEnv, ...planned.plan.env }
+    : planned.plan.env
   // Chats and text tasks run Orca's copy of an agent the user hasn't installed (#53831); listing its models must too.
   const resolved = await resolveGenerationBinary({
     agentId: input.agentId,
@@ -93,7 +97,7 @@ export async function discoverModelsLocal(
   })
   const env = mergeCommandEnvironment(
     input.env,
-    planned.plan.env,
+    commandEnv,
     input.options.wslDistro ? 'linux' : process.platform
   )
   // A listing that renews the login can exit before saving it; pickers keep their saved list.
@@ -155,10 +159,12 @@ async function discoverModelsOnce(
           args: plan.args,
           cwd: input.options.cwd,
           env: input.options.wslDistro ? input.env : env,
-          commandEnv: plan.env,
+          commandEnv: input.options.agentEnv
+            ? { ...input.options.agentEnv, ...plan.env }
+            : plan.env,
           wslDistro: input.options.wslDistro,
           stdinMode: plan.stdinPayload === null && !appServer ? 'ignore' : 'pipe',
-          useCwdForNative: false,
+          useCwdForNative: input.agentId === 'doubao',
           mayStartLastingProcess: mayStartLastingProcess(input.agentId, 'model-list')
         })
         if (appServer && child.stdin) {

@@ -32,6 +32,8 @@
 /src/main/__fixtures__/shell-wrapper-snapshots/*.txt linguist-generated=true text eol=lf
 # PTY transcripts must retain captured CR and CRLF bytes.
 /src/main/runtime/__fixtures__/*.txt -text
+# The ConPTY recording includes escape sequences, CRLF and padded terminal cells.
+/src/main/runtime/__fixtures__/doubao-composer-ready.txt binary
 /src/main/daemon/__fixtures__/pty-transcripts/*.txt -text
 /src/main/daemon/__fixtures__/git-bash-installed-dll-format-capacity.bin -text
 /src/renderer/src/components/terminal-pane/terminal-link-transcripts/*.txt -text whitespace=cr-at-eol

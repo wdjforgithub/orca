@@ -1,5 +1,10 @@
 import { thisAppPlainOrcaCliLauncher } from '../../../../cli/launchers/this-app-orca-cli-launcher'
 import type { RuntimePtyWorktreeRecord } from '../../../terminal/records/runtime-terminal-state-records'
+import type { AgentMessageSender } from '../../../../../shared/agent-session/journal/agent-session-message-source'
+import {
+  getWindowsWorkerCliContext,
+  type WindowsWorkerCliContext
+} from '../../../../cli/launchers/orca-cli-child-path'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
@@ -89,6 +94,22 @@ export type OrchestrationCliTarget = {
   runsInAntigravity?: boolean
   /** Resolved terminal/session agent when known, used to gate Windows pointer sandbox hints. */
   agent?: string
+  windowsToolShell?: WindowsWorkerCliContext
+}
+
+/** Doubao's Windows tool shell drops Orca's PATH and env, so its preamble carries the launcher context. */
+function withDoubaoToolShell(
+  target: OrchestrationCliTarget,
+  agent: string | null | undefined,
+  handle: string | undefined
+): OrchestrationCliTarget {
+  if (agent !== 'doubao') {
+    const { windowsToolShell: _dropped, ...rest } = target
+    return rest
+  }
+  return target.windowsToolShell || !target.runsOnNativeWindows || !handle
+    ? target
+    : { ...target, windowsToolShell: getWindowsWorkerCliContext(handle) }
 }
 
 /** How `agent` should run the CLI. Codex runs each command in a login shell, whose profile can drop
@@ -118,18 +139,20 @@ export function chatOrcaCli(sessionId: string): OrchestrationCliCommand {
 export function resolveDispatchCliTarget(
   target: OrchestrationCliTarget,
   observedAgent: TerminalAgent | null | undefined,
-  fallbackAgent?: string | null
+  fallbackAgent?: string | null,
+  handle?: string
 ): OrchestrationCliTarget {
   const agent = observedAgent ?? target.agent ?? fallbackAgent ?? undefined
   const runsInAntigravity =
     observedAgent != null
       ? observedAgent === 'antigravity'
       : (target.runsInAntigravity ?? (fallbackAgent ? fallbackAgent === 'antigravity' : undefined))
-  return {
+  const resolved: OrchestrationCliTarget = {
     ...target,
     ...(agent ? { agent } : {}),
     ...(runsInAntigravity !== undefined ? { runsInAntigravity } : {})
   }
+  return agent ? withDoubaoToolShell(resolved, agent, handle) : resolved
 }
 
 /** Resolve delivery target; re-checks live foreground on reused explicit terminals that may switch provider during readiness wait. */
@@ -149,7 +172,8 @@ export async function resolveDeliveryDispatchCliTarget(
   return resolveDispatchCliTarget(
     runtime.parts.orchestration.getTerminalOrchestrationCliTarget(handle),
     observedAgent,
-    options.fallbackAgent
+    options.fallbackAgent,
+    handle
   )
 }
 
@@ -191,6 +215,7 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
   source: {
     resolvePtyId: (handle: string) => string | null | undefined
     getPty: (ptyId: string) => RuntimePtyWorktreeRecord | undefined
+    workerAgent: (party: AgentMessageSender['party']) => string | null
     getProjectRuntime: (
       pty: RuntimePtyWorktreeRecord
     ) => ProjectExecutionRuntimeResolution | undefined
@@ -231,14 +256,19 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
     ...terminal,
     runtimeCliCommand: runtimeOrchestrationCliCommand()
   })
-  const terminalAgent = pty.foregroundAgent ?? pty.launchAgent ?? pty.launchCommandAgent
-  return {
+  const terminalAgent =
+    pty.foregroundAgent ??
+    pty.launchAgent ??
+    pty.launchCommandAgent ??
+    source.workerAgent({ address: handle, terminalHandle: handle, orcaSessionId: null })
+  const target: OrchestrationCliTarget = {
     cliCommand,
     ...(pty.connectionId ? {} : localCliPath(cliCommand)),
     // Native means this host, not SSH or WSL; dev builds name every pane orca-dev, so WSL is resolved without it.
     runsOnNativeWindows:
       process.platform === 'win32' &&
       !pty.connectionId &&
+      !pty.wslDistro &&
       (cliCommand === 'orca-dev'
         ? resolveTerminalOrchestrationCliCommand(terminal)
         : cliCommand) === 'orca',
@@ -246,4 +276,5 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
       ? { agent: terminalAgent, runsInAntigravity: terminalAgent === 'antigravity' }
       : {})
   }
+  return pty.connected ? withDoubaoToolShell(target, terminalAgent, handle) : target
 }

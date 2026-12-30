@@ -77,6 +77,12 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     // Why: `ante --prompt` is headless (runs once and exits), so launch the bare TUI and inject after startup.
     promptInjectionMode: 'stdin-after-start'
   },
+  doubao: {
+    detectCmd: 'doubao',
+    promptInjectionMode: 'stdin-after-start',
+    draftPasteReadySignal: 'doubao-composer-ready',
+    composerReadyCaptures: ['doubao-composer-ready']
+  },
   trae: {
     // Use TRAE CN’s unique traecli alias; unrelated bytedance/trae-agent also installs trae-cli.
     detectCmd: 'traecli',

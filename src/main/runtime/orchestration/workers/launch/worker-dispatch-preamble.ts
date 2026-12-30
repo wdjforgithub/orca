@@ -1,5 +1,9 @@
 import type { WorkerSelection } from '../../../../../shared/orchestration/workers/worker-settings'
-import { agentOrcaCli, type OrcaCliName } from './orchestration-cli-command'
+import {
+  agentOrcaCli,
+  type OrchestrationCliTarget,
+  type OrcaCliName
+} from './orchestration-cli-command'
 import {
   AGENT_MAIL_ANSWER_RULE,
   AGENT_MAIL_QUOTING_RULE
@@ -24,6 +28,7 @@ export type PreambleParams = {
   // Packaged Linux desktops and WSL use orca-ide; other hosts retain their existing launcher.
   cliCommand?: OrcaCliName
   cliPath?: string
+  windowsToolShell?: OrchestrationCliTarget['windowsToolShell']
   agent?: string
   // Codex's Windows sandbox account cannot read Orca's install there (#49301).
   runsOnNativeWindows?: boolean
@@ -136,6 +141,13 @@ export function buildDispatchPreamble(params: PreambleParams): string {
       ? 'orca-dev'
       : agentOrcaCli({ ...params, cliCommand })
   const chat = isSessionHandle(params.workerHandle)
+  const toolShell =
+    params.agent === 'doubao' && params.runsOnNativeWindows && !chat
+      ? params.windowsToolShell
+      : undefined
+  const shellSetup = toolShell
+    ? `In each Windows tool shell, set ORCA_USER_DATA_PATH and ORCA_TERMINAL_HANDLE from this JSON and replace the leading ${cli} in examples with the absolute cli path. Use PowerShell's & operator with the quoted path.\n${JSON.stringify(toolShell)}\n`
+    : ''
   const surface = chat ? 'chat' : 'terminal'
   const postDoneInstructions = buildPostWorkerDoneInstructions({
     cli,
@@ -158,7 +170,7 @@ Terminals you open with \`${cli} terminal create\` or \`split\` close with this 
 
 === CLI COMMANDS ===
 
-${antigravitySandboxLine(cli, params.runsInAntigravity)}\`\`\`sh
+${shellSetup}${antigravitySandboxLine(cli, params.runsInAntigravity)}\`\`\`sh
 ${checkLines({ chat, unreadMail: params.unreadMail, cli, workerHandle: params.workerHandle })}  # ${AGENT_MAIL_QUOTING_RULE}
   # Ask the coordinator, then end your turn; Orca wakes you with the answer.
   # Never use a local question prompt such as AskUserQuestion; the

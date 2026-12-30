@@ -196,7 +196,9 @@ export const ORCHESTRATION_DISPATCH_METHODS = [
       // Build after ctx so worker_done carries this Dispatch's real id.
       const cliTarget = resolveDispatchCliTarget(
         runtime.parts.orchestration.getTerminalOrchestrationCliTarget(to),
-        observedAgent
+        observedAgent,
+        undefined,
+        to
       )
       const preamble = buildDispatchPreamble({
         taskId: task.id,
@@ -223,9 +225,7 @@ export const ORCHESTRATION_DISPATCH_METHODS = [
             })
             await sendChatTask({ db, dispatch: ctx, from, preamble })
           } else {
-            const usesBriefPointer = shouldUseWindowsDispatchBriefPointer({
-              runsOnNativeWindows: cliTarget.runsOnNativeWindows
-            })
+            const usesBriefPointer = shouldUseWindowsDispatchBriefPointer(cliTarget)
             if (usesBriefPointer && cliTarget.runsInAntigravity !== undefined) {
               db.dispatchBriefs.recordDispatchBriefContext(ctx.id, {
                 runsInAntigravity: cliTarget.runsInAntigravity

@@ -1,3 +1,4 @@
+import { DOUBAO_ACP_DIALECT } from '../../acp-dialects/doubao-dialect'
 import { sharedLaunchAccountKey, restartSpawnGuard } from './acp-restart-account'
 export { restartKeptAccount } from './acp-restart-account'
 import { directProviderSpawnAdmission } from '../../../provider-relay/provider-relay-route'
@@ -98,9 +99,9 @@ export async function spawnAcpStructuredConnection(input: {
           : await acpLaunchConnect(deps, launch, closedBeforeSpawn)
       const { command, args } = launch
       // A spec using sharedToolProcess solely for Orca's shared server needs disk tokens only when
-      // a shared server pool is active; dedicated single-process launches keep their sealed env.
+      // a shared server pool is active; Doubao always shares its external `--type=service` daemon.
       const toolLaunch =
-        spec.sharedServer && !input.sharedServers
+        spec.sharedServer && !input.sharedServers && spec.dialect !== DOUBAO_ACP_DIALECT
           ? { ...launch, spec: { ...spec, sharedToolProcess: undefined } }
           : launch
       const processLaunch = {
@@ -236,7 +237,12 @@ export async function spawnAcpStructuredConnection(input: {
                         loginRevision: () => (accountKey === '' ? directLoginRevision() : undefined)
                       }
                     : {}),
-                  sharedToolProvider: spec.sharedToolProcess ? spec.agent : undefined,
+                  sharedToolProvider:
+                    spec.dialect === DOUBAO_ACP_DIALECT
+                      ? 'doubao'
+                      : spec.sharedToolProcess
+                        ? spec.agent
+                        : undefined,
                   privateTempDirectory: spec.privateTempDirectory,
                   agent: spec.agent,
                   dataDirectory: deps.dataDirectory,

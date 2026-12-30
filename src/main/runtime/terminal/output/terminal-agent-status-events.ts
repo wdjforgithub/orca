@@ -1,5 +1,6 @@
 import type { ParsedAgentStatusPayload } from '#shared/agent-status/contracts/agent-status-types'
 import type { ProgramStatusFacet } from '#shared/program-status/facet'
+import type { AgentProviderSessionMetadata } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 
 export type RuntimeTerminalAgentStatusEvent = {
   ptyId: string
@@ -24,6 +25,8 @@ export type RuntimeTerminalAgentStatusEvent = {
   renewsProgramStatusLease?: true
   /** The lease tick settled a child hold that no child refreshed in time. */
   lapsesProgramStatusChildHold?: true
+  /** A terminal agent printed a durable provider session id banner (Doubao's resume hint). */
+  providerSession?: AgentProviderSessionMetadata
 }
 
 /** A pane's OSC 7501 facet changed. `facet: null` means the program's root record is gone. */
