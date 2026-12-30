@@ -12,6 +12,7 @@ import type {
 } from '#shared/acp/acp-registry-types'
 import { resolveStructuredAgentCommandAsync } from '../../native-chat/agent-launch/structured-agent-command-resolution'
 import { GENERIC_ACP_DIALECT } from '../acp-dialects/acp-dialect'
+import { ORCA_ACP_CLIENT_INFO } from '../launch/acp-client-info'
 import type { AuthMethod, SessionNotification } from '../generated/acp-protocol.generated'
 import { AcpStructuredOptions } from '../options/acp-structured-options'
 import { createAcpAgentConnection } from '../process/acp-agent-connection'
@@ -204,6 +205,7 @@ export async function probeCustomAcpAgent(input: {
         env: spawnEnv
       },
       {
+        clientInfo: ORCA_ACP_CLIENT_INFO,
         clientCapabilities: { elicitation: { form: {}, url: {} } }
       }
     )
