@@ -1,3 +1,7 @@
+import {
+  AGENT_SESSION_DOUBAO_RESUME_RUNTIME_CAPABILITY,
+  AGENT_SESSION_TRAE_RESUME_RUNTIME_CAPABILITY
+} from '#shared/agent-session/lifecycle/resume/agent-session-resume-runtime-capabilities'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   callAgentLaunch,
@@ -15,6 +19,35 @@ import {
 } from '../workspace-selection/workspace-selector'
 
 export const AGENT_LAUNCH_HANDLERS: Record<string, CommandHandler> = {
+  'agent resume': async ({ flags, client, cwd, json }) => {
+    const agent = parseCliAgent(getRequiredStringFlag(flags, 'agent'))
+    if (agent !== 'doubao' && agent !== 'trae') {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'This command supports --agent doubao or trae.'
+      )
+    }
+    const id = getRequiredStringFlag(flags, 'session-id')
+    const worktree = await getRequiredWorktreeSelector(flags, 'worktree', cwd, client)
+    const capability =
+      agent === 'doubao'
+        ? AGENT_SESSION_DOUBAO_RESUME_RUNTIME_CAPABILITY
+        : AGENT_SESSION_TRAE_RESUME_RUNTIME_CAPABILITY
+    if (!(await getAgentLaunchCapabilities(client))?.includes(capability)) {
+      throw new RuntimeClientError(
+        'incompatible_runtime',
+        `Update Orca on the execution host to resume a ${agent === 'doubao' ? 'Doubao' : 'Trae'} session.`
+      )
+    }
+    const result = await client.call('terminal.ensureAgentSession', {
+      kind: 'explicit',
+      agent,
+      providerSession: { key: 'session_id', id },
+      worktree,
+      presentation: flags.get('focus') === true ? 'focused' : 'background'
+    })
+    printResult(result, json, ({ terminal, disposition }) => `${terminal.handle} (${disposition})`)
+  },
   'agent launch': async ({ flags, client, cwd, json, rawArgs }) => {
     const launch = readCliAgentLaunch(flags, parseCliAgent(getRequiredStringFlag(flags, 'agent')), {
       createsWorktree: false
